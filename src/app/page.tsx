@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
+import { motion, useScroll } from "framer-motion";
 import {
   LayoutDashboard,
   Search,
@@ -53,6 +54,7 @@ const NAV_ITEMS: Array<{ id: NavSection; label: string; icon: React.ComponentTyp
 ];
 
 export default function UKJobRadarPage() {
+  const { scrollYProgress } = useScroll();
   const [section, setSection] = useState<NavSection>("discover");
   const [darkMode, setDarkMode] = useState(true);
   const [jobs, setJobs] = useState<JobListingDTO[]>([]);
@@ -225,8 +227,36 @@ export default function UKJobRadarPage() {
   const savedCount = jobs.filter((j) => j.savedBy.length > 0).length;
 
   return (
-    <div className={darkMode ? "dark bg-zinc-950 text-zinc-100" : "bg-zinc-50 text-zinc-900"}>
-      <div className="flex min-h-screen">
+    <div className={darkMode ? "relative dark bg-zinc-950 text-zinc-100" : "relative bg-zinc-50 text-zinc-900"}>
+      {/* Top Scroll Progress Bar */}
+      <motion.div
+        className="fixed top-0 left-0 right-0 z-50 h-[2px] origin-left bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400"
+        style={{ scaleX: scrollYProgress }}
+      />
+
+      {/* Ambient Floating 3D-like Orbs & Subtle Grid */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <motion.div
+          animate={{ x: [0, 40, -20, 0], y: [0, -30, 20, 0], scale: [1, 1.08, 0.96, 1] }}
+          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute -top-32 left-1/3 h-[420px] w-[420px] rounded-full bg-indigo-600/12 blur-[120px]"
+        />
+        <motion.div
+          animate={{ x: [0, -35, 25, 0], y: [0, 35, -25, 0], scale: [1, 0.94, 1.06, 1] }}
+          transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute bottom-0 right-1/4 h-[360px] w-[360px] rounded-full bg-emerald-500/10 blur-[120px]"
+        />
+        <div
+          className="absolute inset-0 opacity-[0.025]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 flex min-h-screen">
         {/* Persistent Left Sidebar */}
         <aside className="hidden w-64 shrink-0 flex-col border-r border-zinc-800/80 bg-zinc-950/95 p-4 lg:flex">
           <div className="flex items-center justify-between px-2 pb-4 border-b border-zinc-800/80">

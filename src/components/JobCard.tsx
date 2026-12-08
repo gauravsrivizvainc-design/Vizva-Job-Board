@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { motion } from "framer-motion";
 import {
   Bookmark,
   ExternalLink,
@@ -76,7 +77,13 @@ export function JobCard({ job, onViewJD, onTailorCV, onToggleSave, onApply }: Jo
     job.rightToWorkStatus === "REQUIRED" ? "UK Eligibility Required" : "Not Mentioned";
 
   return (
-    <div className="group rounded-xl border border-zinc-800/80 bg-zinc-900/60 p-4 transition-all hover:border-zinc-700 hover:bg-zinc-900">
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -3, scale: 1.004 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className="group relative rounded-xl border border-zinc-800/80 bg-zinc-900/65 p-4 backdrop-blur-md transition-colors hover:border-indigo-500/40 hover:bg-zinc-900/90 hover:shadow-xl hover:shadow-indigo-950/20"
+    >
       {/* Top Row: Title, Company, Origin, Match Score */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
@@ -252,6 +259,6 @@ export function JobCard({ job, onViewJD, onTailorCV, onToggleSave, onApply }: Jo
           </button>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
