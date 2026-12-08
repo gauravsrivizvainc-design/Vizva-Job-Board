@@ -82,7 +82,13 @@ export async function GET(req: NextRequest) {
       ? jobs.filter((j) => (j.matchResults[0]?.overallScore ?? 0) >= minMatch)
       : jobs;
 
-    return NextResponse.json({ jobs: filtered });
+    const sorted = [...filtered].sort((a, b) => {
+      const timeA = new Date(a.originalPostedAt || a.discoveredAt).getTime();
+      const timeB = new Date(b.originalPostedAt || b.discoveredAt).getTime();
+      return timeB - timeA;
+    });
+
+    return NextResponse.json({ jobs: sorted });
   } catch {
     // Fallback for read-only serverless environments (e.g. Vercel without external DB):
     // Fetch live jobs directly from Greenhouse & Reed and score them in-memory.
