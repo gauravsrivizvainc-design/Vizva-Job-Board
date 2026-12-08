@@ -39,6 +39,7 @@ export default function SignUpPage() {
     mouseY.set(e.clientY / innerHeight - 0.5);
   }
 
+  const [mode, setMode] = useState<"signup" | "signin">("signup");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,24 +49,30 @@ export default function SignUpPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleRegister(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/auth/register", {
+      const endpoint = mode === "signup" ? "/api/auth/register" : "/api/auth/login";
+      const payload =
+        mode === "signup"
+          ? { name, email, password, headline, location, rightToWorkStatus }
+          : { email, password };
+
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password, headline, location, rightToWorkStatus }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Registration failed");
+        setError(data.error || "Authentication failed");
       } else {
         router.push("/");
       }
     } catch {
-      setError("Network error during registration.");
+      setError("Network error during authentication.");
     } finally {
       setLoading(false);
     }
@@ -256,31 +263,64 @@ export default function SignUpPage() {
           transition={{ duration: 0.65 }}
           className="rounded-3xl border border-zinc-800 bg-zinc-900/75 p-8 shadow-2xl backdrop-blur-xl"
         >
+          <div className="mb-4 flex rounded-xl border border-zinc-800 bg-zinc-950/70 p-1 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => {
+                setMode("signup");
+                setError(null);
+              }}
+              className={`flex-1 rounded-lg py-2 transition-colors cursor-pointer ${
+                mode === "signup" ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-zinc-200"
+              }`}
+            >
+              Sign Up
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("signin");
+                setError(null);
+              }}
+              className={`flex-1 rounded-lg py-2 transition-colors cursor-pointer ${
+                mode === "signin" ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-zinc-200"
+              }`}
+            >
+              Sign In
+            </button>
+          </div>
+
           <div className="mb-2 flex items-center gap-2 text-xs font-medium text-indigo-400">
             <CheckCircle2 className="h-4 w-4" />
-            Step 1 of 1 — Create Your Vizva Job Board Account
+            {mode === "signup" ? "Create Your Vizva Job Board Account" : "Welcome Back to Vizva Job Board"}
           </div>
-          <h2 className="text-2xl font-bold tracking-tight">Start Discovering UK Jobs</h2>
+          <h2 className="text-2xl font-bold tracking-tight">
+            {mode === "signup" ? "Start Discovering UK Jobs" : "Sign In to Your Account"}
+          </h2>
           <p className="mt-1 text-xs text-zinc-400">
-            Register below and you will be taken straight to your personalised job portal.
+            {mode === "signup"
+              ? "Register below and you will be taken straight to your personalised job portal."
+              : "Enter your credentials to access your personalised job portal."}
           </p>
 
-          <form onSubmit={handleRegister} className="mt-6 space-y-4 text-xs">
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4 text-xs">
             {error && (
               <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-rose-300">
                 {error}
               </div>
             )}
-            <div>
-              <label className="mb-1 block text-zinc-400">Full Name *</label>
-              <input
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Alex Mercer"
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-zinc-100 transition-colors focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
+            {mode === "signup" && (
+              <div>
+                <label className="mb-1 block text-zinc-400">Full Name *</label>
+                <input
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Alex Mercer"
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-zinc-100 transition-colors focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+            )}
             <div>
               <label className="mb-1 block text-zinc-400">Email Address *</label>
               <input
@@ -304,37 +344,41 @@ export default function SignUpPage() {
                 className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-zinc-100 transition-colors focus:border-indigo-500 focus:outline-none"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="mb-1 block text-zinc-400">Target Role</label>
-                <input
-                  value={headline}
-                  onChange={(e) => setHeadline(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-zinc-100 transition-colors focus:border-indigo-500 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-zinc-400">UK Location</label>
-                <input
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-zinc-100 transition-colors focus:border-indigo-500 focus:outline-none"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="mb-1 block text-zinc-400">Right to Work Status</label>
-              <select
-                value={rightToWorkStatus}
-                onChange={(e) => setRightToWorkStatus(e.target.value)}
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-zinc-100 transition-colors focus:border-indigo-500 focus:outline-none"
-              >
-                <option value="UK Citizen">UK Citizen</option>
-                <option value="ILR / Settled">ILR / Settled Status</option>
-                <option value="Skilled Worker">Skilled Worker</option>
-                <option value="Needs Sponsorship">Needs Sponsorship</option>
-              </select>
-            </div>
+            {mode === "signup" && (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-zinc-400">Target Role</label>
+                    <input
+                      value={headline}
+                      onChange={(e) => setHeadline(e.target.value)}
+                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-zinc-100 transition-colors focus:border-indigo-500 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-zinc-400">UK Location</label>
+                    <input
+                      value={location}
+                      onChange={(e) => setLocation(e.target.value)}
+                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-zinc-100 transition-colors focus:border-indigo-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1 block text-zinc-400">Right to Work Status</label>
+                  <select
+                    value={rightToWorkStatus}
+                    onChange={(e) => setRightToWorkStatus(e.target.value)}
+                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-zinc-100 transition-colors focus:border-indigo-500 focus:outline-none"
+                  >
+                    <option value="UK Citizen">UK Citizen</option>
+                    <option value="ILR / Settled">ILR / Settled Status</option>
+                    <option value="Skilled Worker">Skilled Worker</option>
+                    <option value="Needs Sponsorship">Needs Sponsorship</option>
+                  </select>
+                </div>
+              </>
+            )}
 
             <motion.button
               type="submit"
@@ -343,7 +387,13 @@ export default function SignUpPage() {
               whileTap={{ scale: 0.99 }}
               className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition-all hover:from-indigo-500 hover:to-sky-500 disabled:opacity-50"
             >
-              {loading ? "Creating Account..." : "Create Account & Enter Job Portal"}
+              {loading
+                ? mode === "signup"
+                  ? "Creating Account..."
+                  : "Signing In..."
+                : mode === "signup"
+                ? "Create Account & Enter Job Portal"
+                : "Sign In & Enter Job Portal"}
               <ArrowRight className="h-4 w-4" />
             </motion.button>
           </form>
