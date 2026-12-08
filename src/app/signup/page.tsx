@@ -441,6 +441,10 @@ export default function SignUpPage() {
           </form>
         </motion.div>
       </section>
+
+      <footer className="relative z-10 border-t border-zinc-900 py-6 text-center text-xs text-zinc-500">
+        Vizva Job Board · Crafted by <span className="font-medium text-zinc-300">Gaurav Srivastava</span>
+      </footer>
     </div>
   );
 }

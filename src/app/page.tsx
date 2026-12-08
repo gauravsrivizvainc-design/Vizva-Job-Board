@@ -317,6 +317,9 @@ export default function UKJobRadarPage() {
               {syncing ? "Syncing..." : "Sync Live Sources"}
             </button>
           </div>
+          <div className="mt-3 px-2 text-center text-[11px] text-zinc-500">
+            Credits: <span className="font-medium text-zinc-300">Gaurav Srivastava</span>
+          </div>
         </aside>
 
         {/* Main Content */}
