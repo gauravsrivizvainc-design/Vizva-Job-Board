@@ -1,12 +1,26 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowRight, ShieldCheck, Radio, Sparkles, CheckCircle2 } from "lucide-react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import {
+  ArrowDown,
+  ArrowRight,
+  ShieldCheck,
+  Radio,
+  Sparkles,
+  CheckCircle2,
+  Cpu,
+  Globe2,
+  Zap,
+} from "lucide-react";
 
 export default function SignUpPage() {
   const router = useRouter();
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const { scrollYProgress } = useScroll();
+  const heroY = useTransform(scrollYProgress, [0, 0.3], [0, -60]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.25], [1, 0.25]);
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -15,33 +29,6 @@ export default function SignUpPage() {
   const [rightToWorkStatus, setRightToWorkStatus] = useState("UK Citizen");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const doc = document.documentElement;
-      const total = doc.scrollHeight - doc.clientHeight;
-      setScrollProgress(total > 0 ? Math.min(100, (window.scrollY / total) * 100) : 0);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("opacity-100", "translate-y-0");
-            entry.target.classList.remove("opacity-0", "translate-y-8");
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-
-    document.querySelectorAll("[data-reveal]").forEach((el) => observer.observe(el));
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      observer.disconnect();
-    };
-  }, []);
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
@@ -67,114 +54,201 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-indigo-500/30">
-      {/* Scroll Progress Bar */}
-      <div className="fixed top-0 left-0 right-0 z-50 h-1 bg-zinc-900">
+    <div className="relative min-h-screen overflow-x-hidden bg-zinc-950 text-zinc-100 selection:bg-indigo-500/30">
+      {/* Top Scroll Progress Bar */}
+      <motion.div
+        className="fixed top-0 left-0 right-0 z-50 h-[3px] origin-left bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400"
+        style={{ scaleX: scrollYProgress }}
+      />
+
+      {/* Aceternity-style Ambient Spotlight & Grid */}
+      <div className="pointer-events-none fixed inset-0 z-0">
+        <div className="absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-indigo-600/15 blur-[130px]" />
+        <div className="absolute top-1/3 right-0 h-[400px] w-[500px] rounded-full bg-emerald-500/10 blur-[120px]" />
         <div
-          className="h-full bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400 transition-all duration-150"
-          style={{ width: `${scrollProgress}%` }}
+          className="absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+          }}
         />
       </div>
 
       {/* Hero Section */}
-      <section className="relative flex min-h-screen flex-col items-center justify-center px-6 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300 mb-6">
+      <motion.section
+        style={{ y: heroY, opacity: heroOpacity }}
+        className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 text-center"
+      >
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-medium text-emerald-300 backdrop-blur-md"
+        >
           <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
-          Live UK Job Intelligence Platform
-        </div>
-        <h1 className="max-w-3xl text-4xl font-bold tracking-tight sm:text-6xl bg-gradient-to-b from-white to-zinc-400 bg-clip-text text-transparent">
-          Discover Faster. Understand Instantly. Apply Smarter.
-        </h1>
-        <p className="mt-5 max-w-xl text-sm sm:text-base text-zinc-400">
-          Vizva Job Board aggregates live roles from Reed, Greenhouse, and Lever, extracts
+          Vizva Job Board · Live UK Intelligence
+        </motion.div>
+
+        <motion.h1
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.1 }}
+          className="max-w-4xl bg-gradient-to-b from-white via-zinc-100 to-zinc-500 bg-clip-text text-5xl font-bold tracking-tight text-transparent sm:text-7xl"
+        >
+          Discover Faster.
+          <br />
+          Understand Instantly.
+        </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.25 }}
+          className="mt-6 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base"
+        >
+          Vizva Job Board aggregates live UK roles from Reed, Greenhouse, and Lever, extracts
           clearance, sponsorship, and salary with evidence, and scores every job against your CV.
-        </p>
-        <a
-          href="#register"
-          className="mt-8 inline-flex items-center gap-2 rounded-full bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition-all shadow-lg shadow-indigo-600/25"
-        >
-          Scroll to Register
-          <ArrowDown className="h-4 w-4 animate-bounce" />
-        </a>
-      </section>
+        </motion.p>
 
-      {/* Motion Scroll Feature 1 */}
-      <section className="mx-auto max-w-5xl px-6 py-24">
-        <div
-          data-reveal
-          className="opacity-0 translate-y-8 transition-all duration-700 ease-out grid gap-6 md:grid-cols-3"
+        {/* Magic UI Shimmering CTA */}
+        <motion.a
+          href="#register"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.98 }}
+          className="group relative mt-10 inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-indigo-400/40 bg-indigo-600/90 px-7 py-3.5 text-sm font-semibold text-white shadow-2xl shadow-indigo-600/30 backdrop-blur-md"
         >
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
-            <ShieldCheck className="h-6 w-6 text-indigo-400 mb-3" />
-            <h3 className="text-base font-semibold">Evidence-Backed JD Parsing</h3>
-            <p className="mt-2 text-xs text-zinc-400 leading-relaxed">
-              Instantly see Experience, SC/DV Clearance, Visa Sponsorship, and Right to Work
-              requirements without reading 1,000-word job descriptions.
-            </p>
-          </div>
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
-            <Radio className="h-6 w-6 text-emerald-400 mb-3" />
-            <h3 className="text-base font-semibold">Real-Time UK Job Radar</h3>
-            <p className="mt-2 text-xs text-zinc-400 leading-relaxed">
-              Automatic background sync across Reed.co.uk, Greenhouse, and Lever with duplicate
-              detection and freshness badges.
-            </p>
-          </div>
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6">
-            <Sparkles className="h-6 w-6 text-amber-400 mb-3" />
-            <h3 className="text-base font-semibold">CV Match & Tailoring</h3>
-            <p className="mt-2 text-xs text-zinc-400 leading-relaxed">
-              Transparent 0–100 match scoring, missing ATS keyword detection, and a built-in
-              application tracker.
-            </p>
-          </div>
+          <span>Enter Vizva Job Board</span>
+          <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+        </motion.a>
+      </motion.section>
+
+      {/* Bento Intelligence Showcase */}
+      <section className="relative z-10 mx-auto max-w-6xl px-6 py-24">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6 }}
+          className="mb-12 text-center"
+        >
+          <span className="text-xs font-semibold uppercase tracking-widest text-indigo-400">
+            Built for UK Job Seekers
+          </span>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+            Every requirement decoded before you click apply
+          </h2>
+        </motion.div>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          {[
+            {
+              icon: ShieldCheck,
+              color: "text-indigo-400",
+              title: "Evidence-Backed JD Parsing",
+              desc: "Instantly see Experience, SC/DV Clearance, Visa Sponsorship, and Right to Work with exact JD quotes.",
+            },
+            {
+              icon: Radio,
+              color: "text-emerald-400",
+              title: "Real-Time UK Job Radar",
+              desc: "Automatic background sync across Reed.co.uk, Greenhouse, and Lever with duplicate detection.",
+            },
+            {
+              icon: Sparkles,
+              color: "text-amber-400",
+              title: "CV Match & Tailoring",
+              desc: "Transparent 0–100 match scoring, missing ATS keyword detection, and built-in application tracking.",
+            },
+            {
+              icon: Cpu,
+              color: "text-sky-400",
+              title: "Zero Hallucination Policy",
+              desc: "Never invents salaries, clearance, or posting dates. Missing fields are clearly marked.",
+            },
+            {
+              icon: Globe2,
+              color: "text-rose-400",
+              title: "Direct Employer Redirects",
+              desc: "One click takes you straight to the original employer or Reed application page.",
+            },
+            {
+              icon: Zap,
+              color: "text-violet-400",
+              title: "Instant Onboarding",
+              desc: "Create your profile below and land directly inside your personalised command centre.",
+            },
+          ].map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.5, delay: idx * 0.07 }}
+                whileHover={{ y: -4 }}
+                className="rounded-2xl border border-zinc-800/90 bg-zinc-900/50 p-6 backdrop-blur-sm transition-colors hover:border-zinc-700"
+              >
+                <Icon className={`mb-3 h-6 w-6 ${item.color}`} />
+                <h3 className="text-base font-semibold text-zinc-100">{item.title}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400">{item.desc}</p>
+              </motion.div>
+            );
+          })}
         </div>
       </section>
 
-      {/* Registration Section */}
-      <section id="register" className="mx-auto max-w-lg px-6 pb-28 pt-10">
-        <div
-          data-reveal
-          className="opacity-0 translate-y-8 transition-all duration-700 ease-out rounded-2xl border border-zinc-800 bg-zinc-900/80 p-8 shadow-2xl"
+      {/* Glassmorphic Registration Section */}
+      <section id="register" className="relative z-10 mx-auto max-w-lg px-6 pb-32 pt-8">
+        <motion.div
+          initial={{ opacity: 0, y: 36 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.65 }}
+          className="rounded-3xl border border-zinc-800 bg-zinc-900/75 p-8 shadow-2xl backdrop-blur-xl"
         >
-          <div className="flex items-center gap-2 text-xs font-medium text-indigo-400 mb-2">
+          <div className="mb-2 flex items-center gap-2 text-xs font-medium text-indigo-400">
             <CheckCircle2 className="h-4 w-4" />
             Step 1 of 1 — Create Your Vizva Job Board Account
           </div>
-          <h2 className="text-2xl font-bold">Start Discovering UK Jobs</h2>
+          <h2 className="text-2xl font-bold tracking-tight">Start Discovering UK Jobs</h2>
           <p className="mt-1 text-xs text-zinc-400">
             Register below and you will be taken straight to your personalised job portal.
           </p>
 
           <form onSubmit={handleRegister} className="mt-6 space-y-4 text-xs">
             {error && (
-              <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-rose-300">
+              <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-rose-300">
                 {error}
               </div>
             )}
             <div>
-              <label className="block text-zinc-400 mb-1">Full Name *</label>
+              <label className="mb-1 block text-zinc-400">Full Name *</label>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Alex Mercer"
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-zinc-100 transition-colors focus:border-indigo-500 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-zinc-400 mb-1">Email Address *</label>
+              <label className="mb-1 block text-zinc-400">Email Address *</label>
               <input
                 required
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="alex@example.co.uk"
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-zinc-100 transition-colors focus:border-indigo-500 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-zinc-400 mb-1">Password *</label>
+              <label className="mb-1 block text-zinc-400">Password *</label>
               <input
                 required
                 type="password"
@@ -182,33 +256,33 @@ export default function SignUpPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 6 characters"
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-zinc-100 transition-colors focus:border-indigo-500 focus:outline-none"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-zinc-400 mb-1">Target Role</label>
+                <label className="mb-1 block text-zinc-400">Target Role</label>
                 <input
                   value={headline}
                   onChange={(e) => setHeadline(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-zinc-100 transition-colors focus:border-indigo-500 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-zinc-400 mb-1">UK Location</label>
+                <label className="mb-1 block text-zinc-400">UK Location</label>
                 <input
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-zinc-100 transition-colors focus:border-indigo-500 focus:outline-none"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-zinc-400 mb-1">Right to Work Status</label>
+              <label className="mb-1 block text-zinc-400">Right to Work Status</label>
               <select
                 value={rightToWorkStatus}
                 onChange={(e) => setRightToWorkStatus(e.target.value)}
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-zinc-100 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-zinc-100 transition-colors focus:border-indigo-500 focus:outline-none"
               >
                 <option value="UK Citizen">UK Citizen</option>
                 <option value="ILR / Settled">ILR / Settled Status</option>
@@ -217,16 +291,18 @@ export default function SignUpPage() {
               </select>
             </div>
 
-            <button
+            <motion.button
               type="submit"
               disabled={loading}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 py-3 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 cursor-pointer transition-colors"
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+              className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition-all hover:from-indigo-500 hover:to-sky-500 disabled:opacity-50"
             >
               {loading ? "Creating Account..." : "Create Account & Enter Job Portal"}
               <ArrowRight className="h-4 w-4" />
-            </button>
+            </motion.button>
           </form>
-        </div>
+        </motion.div>
       </section>
     </div>
   );
