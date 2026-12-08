@@ -476,13 +476,9 @@ export default function UKJobRadarPage() {
                     className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-2 text-xs text-zinc-200"
                   >
                     <option value="">All Sources</option>
-                    <option value="linkedin_rapid">LinkedIn Jobs</option>
                     <option value="reed">Reed.co.uk</option>
-                    <option value="glassdoor">Glassdoor UK</option>
-                    <option value="active_ats">Active ATS DB</option>
-                    <option value="jsearch">JSearch (Google for Jobs)</option>
                     <option value="greenhouse">Greenhouse</option>
-                    <option value="lever">Lever</option>
+                    <option value="direct">Direct Employer Pages</option>
                   </select>
                   <select
                     value={minMatch}

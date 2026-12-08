@@ -7,9 +7,6 @@ import { evaluateJobMatch } from "@/lib/intelligence/cv-matcher";
 import { computeDedupeHash } from "@/lib/connectors/types";
 import { greenhouseConnector } from "@/lib/connectors/greenhouse";
 import { reedConnector } from "@/lib/connectors/reed";
-import { jsearchConnector } from "@/lib/connectors/jsearch";
-import { activeAtsConnector } from "@/lib/connectors/active-ats";
-import { linkedinRapidConnector } from "@/lib/connectors/linkedin-rapid";
 
 const importJobSchema = z.object({
   title: z.string().min(2),
