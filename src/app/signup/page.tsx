@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import {
   ArrowDown,
   ArrowRight,
@@ -20,6 +20,24 @@ export default function SignUpPage() {
   const { scrollYProgress } = useScroll();
   const heroY = useTransform(scrollYProgress, [0, 0.3], [0, -60]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.25], [1, 0.25]);
+
+  // 3D Cursor-Following Perspective
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 20 });
+  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 20 });
+  const rotateX = useTransform(smoothY, [-0.5, 0.5], [12, -12]);
+  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-12, 12]);
+  const floatX1 = useTransform(smoothX, [-0.5, 0.5], [-35, 35]);
+  const floatY1 = useTransform(smoothY, [-0.5, 0.5], [-35, 35]);
+  const floatX2 = useTransform(smoothX, [-0.5, 0.5], [45, -45]);
+  const floatY2 = useTransform(smoothY, [-0.5, 0.5], [45, -45]);
+
+  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+    const { innerWidth, innerHeight } = window;
+    mouseX.set(e.clientX / innerWidth - 0.5);
+    mouseY.set(e.clientY / innerHeight - 0.5);
+  }
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -54,7 +72,11 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-zinc-950 text-zinc-100 selection:bg-indigo-500/30">
+    <div
+      onMouseMove={handleMouseMove}
+      style={{ perspective: 1200 }}
+      className="relative min-h-screen overflow-x-hidden bg-zinc-950 text-zinc-100 selection:bg-indigo-500/30"
+    >
       {/* Top Scroll Progress Bar */}
       <motion.div
         className="fixed top-0 left-0 right-0 z-50 h-[3px] origin-left bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400"
@@ -75,11 +97,34 @@ export default function SignUpPage() {
         />
       </div>
 
-      {/* Hero Section */}
+      {/* Hero Section with 3D Flying Cursor-Following Elements */}
       <motion.section
-        style={{ y: heroY, opacity: heroOpacity }}
+        style={{ y: heroY, opacity: heroOpacity, rotateX, rotateY, transformStyle: "preserve-3d" }}
         className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 text-center"
       >
+        {/* Flying 3D Element 1: Floating Match Score Card */}
+        <motion.div
+          style={{ x: floatX1, y: floatY1, rotateX, rotateY, translateZ: 60 }}
+          animate={{ y: [0, -10, 0] }}
+          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute left-[8%] top-[24%] hidden rounded-2xl border border-emerald-500/30 bg-zinc-900/70 p-3.5 text-left shadow-2xl shadow-emerald-500/10 backdrop-blur-xl lg:block"
+        >
+          <div className="text-[10px] uppercase tracking-wider text-emerald-400">CV Match</div>
+          <div className="text-xl font-bold text-white">94%</div>
+          <div className="text-[11px] text-zinc-400">London · Hybrid</div>
+        </motion.div>
+
+        {/* Flying 3D Element 2: Floating Clearance & Sponsorship Pill */}
+        <motion.div
+          style={{ x: floatX2, y: floatY2, rotateX, rotateY, translateZ: 80 }}
+          animate={{ y: [0, 12, 0] }}
+          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+          className="pointer-events-none absolute right-[8%] bottom-[26%] hidden rounded-2xl border border-indigo-500/30 bg-zinc-900/70 p-3.5 text-left shadow-2xl shadow-indigo-500/10 backdrop-blur-xl lg:block"
+        >
+          <div className="text-[10px] uppercase tracking-wider text-indigo-400">JD Intelligence</div>
+          <div className="text-xs font-semibold text-white">SC Clearance · £65k–£80k</div>
+          <div className="text-[11px] text-emerald-400">Sponsorship Verified</div>
+        </motion.div>
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
