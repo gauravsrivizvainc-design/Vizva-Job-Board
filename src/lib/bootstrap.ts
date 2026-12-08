@@ -63,6 +63,7 @@ export async function ensureBootstrapped() {
         name: conn.name,
         category: conn.category,
         connectionStatus: conn.connectionStatus,
+        isEnabled: conn.connectionStatus === "CONNECTED",
       },
       create: {
         key: conn.key,

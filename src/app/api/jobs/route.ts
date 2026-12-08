@@ -100,7 +100,27 @@ export async function GET(req: NextRequest) {
         activeAtsConnector.fetchJobs().catch(() => []),
       ]);
       const combined = [...atsJobs, ...jsearchJobs, ...reedJobs, ...ghJobs].slice(0, 200);
-      const liveJobs = combined.map((rj, idx) => {
+      const liveJobs = combined
+        .map((rj, idx) => {
+          const srcKey = rj.externalJobId?.startsWith("li-")
+            ? "linkedin_rapid"
+            : rj.externalJobId?.startsWith("ats-")
+            ? "active_ats"
+            : rj.externalJobId?.startsWith("jsearch-")
+            ? "jsearch"
+            : rj.externalJobId?.startsWith("reed-")
+            ? "reed"
+            : "greenhouse";
+          const srcName =
+            srcKey === "linkedin_rapid"
+              ? "LinkedIn Jobs"
+              : srcKey === "active_ats"
+              ? "Active ATS DB"
+              : srcKey === "jsearch"
+              ? "JSearch"
+              : srcKey === "reed"
+              ? "Reed.co.uk"
+              : "Greenhouse";
         const jd = parseJobDescription(rj.title, rj.descriptionRaw);
         const match = evaluateJobMatch(
           {
@@ -150,9 +170,9 @@ export async function GET(req: NextRequest) {
           originalPostedAt: rj.originalPostedAt ? rj.originalPostedAt.toISOString() : null,
           discoveredAt: new Date().toISOString(),
           source: {
-            id: rj.externalJobId?.startsWith("reed-") ? "reed" : "greenhouse",
-            key: rj.externalJobId?.startsWith("reed-") ? "reed" : "greenhouse",
-            name: rj.externalJobId?.startsWith("reed-") ? "Reed.co.uk" : "Greenhouse",
+            id: srcKey,
+            key: srcKey,
+            name: srcName,
           },
           skills: jd.skills.map((s, i) => ({ id: `${idx}-${i}`, ...s })),
           requirements: jd.requirements.map((r, i) => ({ id: `${idx}-r-${i}`, ...r })),
@@ -168,7 +188,8 @@ export async function GET(req: NextRequest) {
           savedBy: [],
           applications: [],
         };
-      });
+      })
+        .filter((j) => (!sourceFilter ? true : j.source.key === sourceFilter));
       return NextResponse.json({ jobs: liveJobs });
     } catch (fallbackErr) {
       return NextResponse.json(
