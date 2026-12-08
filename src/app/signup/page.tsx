@@ -102,6 +102,48 @@ export default function SignUpPage() {
             backgroundSize: "48px 48px",
           }}
         />
+
+        {/* Overall Page 3D Flying Pages (Near & Far in XYZ) */}
+        <motion.div
+          style={{ x: floatX1, y: floatY1, rotateX, rotateY, transformStyle: "preserve-3d" }}
+          animate={{ z: [0, 45, 0], scale: [1, 1.06, 1] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute left-[4%] top-[14%] hidden w-44 rounded-xl border border-indigo-500/25 bg-zinc-900/55 p-3 shadow-2xl backdrop-blur-md lg:block"
+        >
+          <div className="h-1.5 w-12 rounded bg-indigo-400/50 mb-2" />
+          <div className="h-2 w-28 rounded bg-zinc-200/30 mb-1.5" />
+          <div className="h-1.5 w-20 rounded bg-zinc-400/20" />
+        </motion.div>
+
+        <motion.div
+          style={{ x: floatX2, y: floatY2, rotateX, rotateY, transformStyle: "preserve-3d" }}
+          animate={{ z: [-40, 20, -40], scale: [0.85, 0.95, 0.85] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute right-[6%] top-[18%] hidden w-36 rounded-xl border border-emerald-500/20 bg-zinc-900/40 p-2.5 opacity-75 blur-[0.5px] lg:block"
+        >
+          <div className="text-[9px] font-semibold text-emerald-400">LIVE · REED.CO.UK</div>
+          <div className="mt-1 h-1.5 w-24 rounded bg-zinc-300/25" />
+        </motion.div>
+
+        <motion.div
+          style={{ x: floatX2, y: floatY1, rotateX, rotateY, transformStyle: "preserve-3d" }}
+          animate={{ z: [20, -30, 20], scale: [0.95, 0.82, 0.95] }}
+          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute left-[7%] bottom-[16%] hidden w-40 rounded-xl border border-sky-500/20 bg-zinc-900/45 p-3 opacity-80 lg:block"
+        >
+          <div className="text-[9px] font-semibold text-sky-400">SC CLEARANCE</div>
+          <div className="mt-1 h-1.5 w-28 rounded bg-zinc-300/20" />
+        </motion.div>
+
+        <motion.div
+          style={{ x: floatX1, y: floatY2, rotateX, rotateY, transformStyle: "preserve-3d" }}
+          animate={{ z: [10, 60, 10], scale: [1, 1.08, 1] }}
+          transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute right-[5%] bottom-[14%] hidden w-48 rounded-xl border border-amber-500/25 bg-zinc-900/60 p-3 shadow-2xl backdrop-blur-md lg:block"
+        >
+          <div className="text-[9px] font-semibold text-amber-400">CV MATCH · 92%</div>
+          <div className="mt-1.5 h-1.5 w-32 rounded bg-zinc-200/30" />
+        </motion.div>
       </div>
 
       {/* Hero Section with 3D Flying Cursor-Following Elements */}
