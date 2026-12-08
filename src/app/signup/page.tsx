@@ -86,7 +86,7 @@ export default function SignUpPage() {
           Discover Faster. Understand Instantly. Apply Smarter.
         </h1>
         <p className="mt-5 max-w-xl text-sm sm:text-base text-zinc-400">
-          UK JobRadar aggregates live roles from Reed, Greenhouse, and Lever, extracts
+          Vizva Job Board aggregates live roles from Reed, Greenhouse, and Lever, extracts
           clearance, sponsorship, and salary with evidence, and scores every job against your CV.
         </p>
         <a
@@ -139,7 +139,7 @@ export default function SignUpPage() {
         >
           <div className="flex items-center gap-2 text-xs font-medium text-indigo-400 mb-2">
             <CheckCircle2 className="h-4 w-4" />
-            Step 1 of 1 — Create Your UK JobRadar Account
+            Step 1 of 1 — Create Your Vizva Job Board Account
           </div>
           <h2 className="text-2xl font-bold">Start Discovering UK Jobs</h2>
           <p className="mt-1 text-xs text-zinc-400">

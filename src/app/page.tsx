@@ -233,7 +233,7 @@ export default function UKJobRadarPage() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                <span className="text-sm font-bold tracking-tight text-zinc-100">UK JobRadar</span>
+                <span className="text-sm font-bold tracking-tight text-zinc-100">Vizva Job Board</span>
               </div>
               <p className="text-[11px] text-zinc-500 mt-0.5">Intelligence Command Centre</p>
             </div>

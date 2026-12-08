@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "UK JobRadar — Discover Faster. Understand Instantly. Apply Smarter.",
+  title: "Vizva Job Board — Discover Faster. Understand Instantly. Apply Smarter.",
   description:
     "AI-Powered UK Job Discovery, JD Intelligence, CV Matching & Application Management Platform",
 };
