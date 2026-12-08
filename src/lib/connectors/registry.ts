@@ -5,6 +5,7 @@ import { reedConnector } from "./reed";
 import { jsearchConnector } from "./jsearch";
 import { glassdoorConnector } from "./glassdoor";
 import { activeAtsConnector } from "./active-ats";
+import { linkedinRapidConnector } from "./linkedin-rapid";
 
 function createStubConnector(
   key: string,
@@ -32,6 +33,7 @@ export const ALL_CONNECTORS: JobSourceConnector[] = [
   jsearchConnector,
   glassdoorConnector,
   activeAtsConnector,
+  linkedinRapidConnector,
   createStubConnector("ashby", "Ashby", "ATS", "CONNECTED", "Public Ashby job board API (configure board slug in Source Management)."),
   createStubConnector("govuk", "GOV.UK Find a Job", "Government", "REQUIRES_CREDENTIALS", "DWP Find a Job partner feed — requires API credentials."),
   createStubConnector("nhs_jobs", "NHS Jobs", "Government", "REQUIRES_CREDENTIALS", "NHS Jobs XML/API feed — requires employer/partner feed configuration."),
