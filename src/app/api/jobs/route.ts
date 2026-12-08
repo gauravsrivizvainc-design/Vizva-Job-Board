@@ -1,0 +1,206 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { ensureBootstrapped } from "@/lib/bootstrap";
+import { parseJobDescription } from "@/lib/intelligence/jd-parser";
+import { evaluateJobMatch } from "@/lib/intelligence/cv-matcher";
+import { computeDedupeHash } from "@/lib/connectors/types";
+
+const importJobSchema = z.object({
+  title: z.string().min(2),
+  company: z.string().min(1),
+  location: z.string().min(1).default("United Kingdom"),
+  sourceUrl: z.string().url(),
+  descriptionRaw: z.string().min(20),
+  originalPostedAt: z.string().optional().nullable(),
+});
+
+export async function GET(req: NextRequest) {
+  try {
+    const user = await ensureBootstrapped();
+    const { searchParams } = new URL(req.url);
+
+    const q = searchParams.get("q")?.trim() || "";
+    const freshness = searchParams.get("freshness") || "";
+    const empType = searchParams.get("employmentType") || "";
+    const workModel = searchParams.get("workingModel") || "";
+    const clearance = searchParams.get("clearance") || "";
+    const sponsorship = searchParams.get("sponsorship") || "";
+    const minMatch = parseInt(searchParams.get("minMatch") || "0", 10);
+    const savedOnly = searchParams.get("savedOnly") === "true";
+
+    let sinceDate: Date | undefined;
+    const now = Date.now();
+    if (freshness === "5m") sinceDate = new Date(now - 5 * 60 * 1000);
+    else if (freshness === "30m") sinceDate = new Date(now - 30 * 60 * 1000);
+    else if (freshness === "24h" || freshness === "today") sinceDate = new Date(now - 24 * 3600 * 1000);
+    else if (freshness === "3d") sinceDate = new Date(now - 3 * 24 * 3600 * 1000);
+    else if (freshness === "7d") sinceDate = new Date(now - 7 * 24 * 3600 * 1000);
+
+    const jobs = await prisma.jobListing.findMany({
+      where: {
+        isActive: true,
+        ...(sinceDate ? { discoveredAt: { gte: sinceDate } } : {}),
+        ...(empType ? { employmentType: empType } : {}),
+        ...(workModel ? { workingModel: workModel } : {}),
+        ...(clearance ? { clearanceStatus: clearance } : {}),
+        ...(sponsorship ? { sponsorshipStatus: sponsorship } : {}),
+        ...(savedOnly ? { savedBy: { some: { userId: user.id } } } : {}),
+        ...(q
+          ? {
+              OR: [
+                { title: { contains: q } },
+                { company: { contains: q } },
+                { location: { contains: q } },
+                { descriptionRaw: { contains: q } },
+                { skills: { some: { name: { contains: q } } } },
+              ],
+            }
+          : {}),
+      },
+      include: {
+        source: true,
+        skills: true,
+        requirements: true,
+        matchResults: { where: { userId: user.id } },
+        recommendations: { where: { userId: user.id } },
+        savedBy: { where: { userId: user.id } },
+        applications: { where: { userId: user.id } },
+      },
+      orderBy: { discoveredAt: "desc" },
+      take: 500,
+    });
+
+    const filtered = minMatch > 0
+      ? jobs.filter((j) => (j.matchResults[0]?.overallScore ?? 0) >= minMatch)
+      : jobs;
+
+    return NextResponse.json({ jobs: filtered });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to load jobs" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const user = await ensureBootstrapped();
+    const body = await req.json();
+    const parsedInput = importJobSchema.safeParse(body);
+    if (!parsedInput.success) {
+      return NextResponse.json(
+        { error: "Invalid job import payload", details: parsedInput.error.flatten() },
+        { status: 400 }
+      );
+    }
+
+    const data = parsedInput.data;
+    const directSource = await prisma.jobSource.findUnique({ where: { key: "direct" } });
+    if (!directSource) {
+      return NextResponse.json({ error: "Direct source not initialised" }, { status: 500 });
+    }
+
+    const dedupeHash = computeDedupeHash(data.company, data.title, data.location);
+    const existing = await prisma.jobListing.findFirst({ where: { dedupeHash } });
+    if (existing) {
+      return NextResponse.json(
+        { error: "Duplicate job detected", existingJobId: existing.id },
+        { status: 409 }
+      );
+    }
+
+    const jd = parseJobDescription(data.title, data.descriptionRaw);
+
+    const job = await prisma.jobListing.create({
+      data: {
+        sourceId: directSource.id,
+        sourceUrl: data.sourceUrl,
+        applyUrl: data.sourceUrl,
+        dataOrigin: "IMPORTED",
+        title: data.title,
+        company: data.company,
+        location: data.location,
+        salaryMin: jd.salaryMin,
+        salaryMax: jd.salaryMax,
+        salaryPeriod: jd.salaryPeriod,
+        salaryRaw: jd.salaryRaw,
+        employmentType: jd.employmentType,
+        ir35Status: jd.ir35Status,
+        workingModel: jd.workingModel,
+        experienceMin: jd.experienceMin,
+        experienceMax: jd.experienceMax,
+        seniorityLevel: jd.seniorityLevel,
+        clearanceStatus: jd.clearanceStatus,
+        clearanceType: jd.clearanceType,
+        sponsorshipStatus: jd.sponsorshipStatus,
+        rightToWorkStatus: jd.rightToWorkStatus,
+        descriptionRaw: data.descriptionRaw,
+        dedupeHash,
+        originalPostedAt: data.originalPostedAt ? new Date(data.originalPostedAt) : null,
+        discoveredAt: new Date(),
+        requirements: { create: jd.requirements },
+        skills: { create: jd.skills },
+      },
+      include: { skills: true },
+    });
+
+    const match = evaluateJobMatch(
+      {
+        totalExperienceYr: user.profile?.totalExperienceYr ?? null,
+        location: user.profile?.location ?? null,
+        rightToWorkStatus: user.profile?.rightToWorkStatus ?? null,
+        clearanceHeld: user.profile?.clearanceHeld ?? null,
+        skills: user.candidateSkills.map((s) => s.name),
+        education: user.profile?.education ? JSON.parse(user.profile.education) : [],
+        industries: user.profile?.industries ? JSON.parse(user.profile.industries) : [],
+      },
+      {
+        title: job.title,
+        location: job.location,
+        experienceMin: job.experienceMin,
+        experienceMax: job.experienceMax,
+        clearanceStatus: job.clearanceStatus,
+        clearanceType: job.clearanceType,
+        sponsorshipStatus: job.sponsorshipStatus,
+        rightToWorkStatus: job.rightToWorkStatus,
+        skills: job.skills,
+      }
+    );
+
+    await prisma.jobMatchResult.create({
+      data: {
+        userId: user.id,
+        jobId: job.id,
+        overallScore: match.overallScore,
+        skillsScore: match.skillsScore,
+        experienceScore: match.experienceScore,
+        industryScore: match.industryScore,
+        educationScore: match.educationScore,
+        locationScore: match.locationScore,
+        eligibilityStatus: match.eligibilityStatus,
+        matchingSkillsJson: JSON.stringify(match.matchingSkills),
+        missingSkillsJson: JSON.stringify(match.missingSkills),
+        experienceGapsJson: JSON.stringify(match.experienceGaps),
+        eligibilityNotes: match.eligibilityNotes,
+      },
+    });
+
+    await prisma.jobRecommendation.create({
+      data: {
+        userId: user.id,
+        jobId: job.id,
+        action: match.recommendation.action,
+        reason: match.recommendation.reason,
+      },
+    });
+
+    return NextResponse.json({ job, match }, { status: 201 });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to import job" },
+      { status: 500 }
+    );
+  }
+}

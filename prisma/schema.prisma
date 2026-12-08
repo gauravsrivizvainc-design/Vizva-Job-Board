@@ -1,0 +1,320 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("USER")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profile           UserProfile?
+  cvDocuments       CVDocument[]
+  cvVersions        CVVersion[]
+  candidateSkills   CandidateSkill[]
+  jobMatchResults   JobMatchResult[]
+  recommendations   JobRecommendation[]
+  savedJobs         SavedJob[]
+  applications      Application[]
+  interviews        InterviewRecord[]
+  followUpReminders FollowUpReminder[]
+  notifications     Notification[]
+  preferences       UserPreference?
+}
+
+model UserProfile {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  headline          String?
+  location          String?
+  totalExperienceYr Float?
+  rightToWorkStatus String? // e.g. "UK Citizen", "ILR / Settled", "Skilled Worker", "Needs Sponsorship", "Not Provided"
+  clearanceHeld     String? // e.g. "None", "BPSS", "SC", "DV"
+  preferredSalary   Int?
+  preferredWorkMode String? // "Remote", "Hybrid", "Onsite", "Any"
+  preferredEmpType  String? // "Permanent", "Contract", "Any"
+  summary           String?
+  employmentHistory String? // JSON array of { title, company, startDate, endDate, highlights }
+  education         String? // JSON array of { degree, institution, year }
+  certifications    String? // JSON array of strings
+  projects          String? // JSON array of { name, description, technologies }
+  industries        String? // JSON array of strings
+  updatedAt         DateTime @updatedAt
+}
+
+model CVDocument {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName    String
+  fileType    String   // "PDF", "DOCX", "TEXT"
+  rawText     String
+  parsedJson  String?  // Structured extraction JSON
+  isMaster    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  versions    CVVersion[]
+}
+
+model CVVersion {
+  id              String     @id @default(cuid())
+  userId          String
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documentId      String?
+  document        CVDocument? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  name            String
+  targetRole      String?
+  targetJobId     String?
+  summary         String
+  skillsJson      String     // JSON array of skills
+  experienceJson  String     // JSON array of tailored experience blocks
+  keywordCoverage Float?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  applications    Application[]
+}
+
+model CandidateSkill {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  category   String   // "Language", "Framework", "Cloud", "Tool", "Domain", "Other"
+  yearsUsed  Float?
+  proficiency String? // "Expert", "Proficient", "Familiar"
+  @@unique([userId, name])
+}
+
+model JobSource {
+  id               String   @id @default(cuid())
+  key              String   @unique // e.g. "greenhouse", "lever", "reed", "govuk", "linkedin"
+  name             String
+  category         String   // "ATS", "JobBoard", "Government", "Direct"
+  connectionStatus String   // "CONNECTED", "REQUIRES_CREDENTIALS", "PARTNER_API_ONLY", "MANUAL_IMPORT_ONLY"
+  isEnabled        Boolean  @default(true)
+  configJson       String?  // Non-secret config (board tokens, etc.)
+  lastSyncAt       DateTime?
+  lastSyncStatus   String?  // "SUCCESS", "FAILED", "PARTIAL"
+  lastError        String?
+  jobs             JobListing[]
+  syncHistories    SyncHistory[]
+}
+
+model JobListing {
+  id                   String   @id @default(cuid())
+  sourceId             String
+  source               JobSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  externalJobId        String?
+  sourceUrl            String
+  applyUrl             String
+  dataOrigin           String   @default("LIVE") // "LIVE", "IMPORTED", "DEMO"
+  title                String
+  company              String
+  location             String
+  salaryMin            Int?
+  salaryMax            Int?
+  salaryCurrency       String   @default("GBP")
+  salaryPeriod         String?  // "YEAR", "DAY", "HOUR"
+  salaryRaw            String?
+  employmentType       String?  // "Permanent", "Contract", "Fixed-term", "Not Mentioned"
+  ir35Status           String?  // "Inside IR35", "Outside IR35", "Not Mentioned"
+  workingModel         String?  // "Remote", "Hybrid", "Onsite", "Not Mentioned"
+  experienceMin        Float?
+  experienceMax        Float?
+  seniorityLevel       String?  // "Junior", "Mid-level", "Senior", "Lead", "Not Mentioned"
+  clearanceStatus      String   @default("NOT_MENTIONED") // "REQUIRED", "PREFERRED", "NOT_MENTIONED", "NEEDS_VERIFICATION"
+  clearanceType        String?  // "BPSS", "SC", "DV", "CTC", "NPPV", null
+  sponsorshipStatus    String   @default("NOT_MENTIONED") // "AVAILABLE", "NOT_AVAILABLE", "NOT_MENTIONED", "NEEDS_VERIFICATION"
+  rightToWorkStatus    String   @default("NOT_MENTIONED") // "REQUIRED", "NOT_MENTIONED", "NEEDS_VERIFICATION"
+  descriptionRaw       String
+  dedupeHash           String
+  originalPostedAt     DateTime?
+  discoveredAt         DateTime @default(now())
+  isActive             Boolean  @default(true)
+
+  requirements         JobRequirement[]
+  skills               JobSkill[]
+  matchResults         JobMatchResult[]
+  recommendations      JobRecommendation[]
+  savedBy              SavedJob[]
+  applications         Application[]
+
+  @@index([originalPostedAt])
+  @@index([discoveredAt])
+  @@index([title])
+  @@index([company])
+  @@index([location])
+  @@index([sourceId])
+  @@index([experienceMin])
+  @@index([clearanceStatus])
+  @@index([dedupeHash])
+}
+
+model JobRequirement {
+  id            String     @id @default(cuid())
+  jobId         String
+  job           JobListing @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  category      String     // "EXPERIENCE", "CLEARANCE", "IMMIGRATION", "EMPLOYMENT", "TECHNICAL", "OTHER"
+  extractedVal  String
+  status        String     // "REQUIRED", "PREFERRED", "NOT_MENTIONED", "NEEDS_VERIFICATION"
+  evidenceText  String
+  confidence    Float      // 0.0 to 1.0
+}
+
+model JobSkill {
+  id        String     @id @default(cuid())
+  jobId     String
+  job       JobListing @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  name      String
+  category  String     // "Language", "Framework", "Cloud", "Tool", "Certification", "Domain"
+  isMandatory Boolean  @default(true)
+
+  @@index([name])
+}
+
+model JobMatchResult {
+  id                 String     @id @default(cuid())
+  userId             String
+  user               User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId              String
+  job                JobListing @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  overallScore       Int        // 0 to 100
+  skillsScore        Int
+  experienceScore    Int
+  industryScore      Int
+  educationScore     Int
+  locationScore      Int
+  eligibilityStatus  String     // "CONFIRMED_MATCH", "POTENTIAL_MATCH", "REQUIRES_CLARIFICATION", "NOT_ELIGIBLE"
+  matchingSkillsJson String     // JSON array
+  missingSkillsJson  String     // JSON array
+  experienceGapsJson String     // JSON array
+  eligibilityNotes   String?
+  calculatedAt       DateTime   @default(now())
+
+  @@unique([userId, jobId])
+  @@index([overallScore])
+}
+
+model JobRecommendation {
+  id                String     @id @default(cuid())
+  userId            String
+  user              User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId             String
+  job               JobListing @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  action            String     // "APPLY_EXISTING_CV", "TAILOR_CV", "REVIEW_ELIGIBILITY", "NOT_RECOMMENDED"
+  reason            String
+  emphasisSkillsJson String?
+  missingAtsKeywords String?
+  suggestedCvId     String?
+  createdAt         DateTime   @default(now())
+
+  @@unique([userId, jobId])
+}
+
+model SavedJob {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId     String
+  job       JobListing @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  notes     String?
+  savedAt   DateTime   @default(now())
+
+  @@unique([userId, jobId])
+}
+
+model Application {
+  id            String     @id @default(cuid())
+  userId        String
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId         String
+  job           JobListing @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  cvVersionId   String?
+  cvVersion     CVVersion? @relation(fields: [cvVersionId], references: [id], onDelete: SetNull)
+  status        String     @default("SAVED") // "SAVED", "APPLIED", "INTERVIEW", "OFFER", "REJECTED", "ON_HOLD", "SKIPPED"
+  appliedAt     DateTime?
+  notes         String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  interviews    InterviewRecord[]
+  reminders     FollowUpReminder[]
+
+  @@unique([userId, jobId])
+}
+
+model InterviewRecord {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  stage         String      // "Screening", "Technical", "System Design", "Final", "HR"
+  scheduledAt   DateTime
+  interviewer   String?
+  locationOrUrl String?
+  notes         String?
+  outcome       String?     // "PENDING", "PASSED", "FAILED"
+  createdAt     DateTime    @default(now())
+}
+
+model FollowUpReminder {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  remindAt      DateTime
+  message       String
+  isCompleted   Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  priority  String   @default("NORMAL") // "URGENT", "HIGH", "NORMAL"
+  title     String
+  message   String
+  jobId     String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model SyncHistory {
+  id            String    @id @default(cuid())
+  sourceId      String
+  source        JobSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  startedAt     DateTime  @default(now())
+  completedAt   DateTime?
+  status        String    // "RUNNING", "SUCCESS", "FAILED", "PARTIAL"
+  jobsFetched   Int       @default(0)
+  jobsNew       Int       @default(0)
+  jobsDuplicate Int       @default(0)
+  errorMessage  String?
+}
+
+model UserPreference {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weightSkills         Int      @default(40)
+  weightExperience     Int      @default(25)
+  weightIndustry       Int      @default(15)
+  weightEducation      Int      @default(10)
+  weightLocation       Int      @default(10)
+  notifyNewMatch       Boolean  @default(true)
+  notifyLast5Min       Boolean  @default(true)
+  notifyNoClearance    Boolean  @default(false)
+  liveRefreshSeconds   Int      @default(60)
+  theme                String   @default("dark")
+}
