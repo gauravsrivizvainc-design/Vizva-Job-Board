@@ -73,6 +73,7 @@ export default function UKJobRadarPage() {
   const [clearance, setClearance] = useState("");
   const [sponsorship, setSponsorship] = useState("");
   const [minMatch, setMinMatch] = useState("0");
+  const [sourceFilter, setSourceFilter] = useState("");
 
   // Other module states
   const [sources, setSources] = useState<any[]>([]);
@@ -100,6 +101,7 @@ export default function UKJobRadarPage() {
       if (clearance) params.set("clearance", clearance);
       if (sponsorship) params.set("sponsorship", sponsorship);
       if (minMatch !== "0") params.set("minMatch", minMatch);
+      if (sourceFilter) params.set("source", sourceFilter);
       if (section === "saved") params.set("savedOnly", "true");
       if (section === "recommended") params.set("minMatch", "70");
 
@@ -109,7 +111,7 @@ export default function UKJobRadarPage() {
     } finally {
       setLoading(false);
     }
-  }, [searchQ, freshness, empType, workModel, clearance, sponsorship, minMatch, section]);
+  }, [searchQ, freshness, empType, workModel, clearance, sponsorship, minMatch, sourceFilter, section]);
 
   const fetchSources = useCallback(async () => {
     const res = await fetch("/api/sources/sync");
@@ -467,6 +469,20 @@ export default function UKJobRadarPage() {
                     <option value="">Any Sponsorship</option>
                     <option value="AVAILABLE">Sponsorship Available</option>
                     <option value="NOT_AVAILABLE">No Sponsorship</option>
+                  </select>
+                  <select
+                    value={sourceFilter}
+                    onChange={(e) => setSourceFilter(e.target.value)}
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-2 text-xs text-zinc-200"
+                  >
+                    <option value="">All Sources</option>
+                    <option value="linkedin_rapid">LinkedIn Jobs</option>
+                    <option value="reed">Reed.co.uk</option>
+                    <option value="glassdoor">Glassdoor UK</option>
+                    <option value="active_ats">Active ATS DB</option>
+                    <option value="jsearch">JSearch (Google for Jobs)</option>
+                    <option value="greenhouse">Greenhouse</option>
+                    <option value="lever">Lever</option>
                   </select>
                   <select
                     value={minMatch}

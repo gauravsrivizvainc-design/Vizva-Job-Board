@@ -33,6 +33,7 @@ export async function GET(req: NextRequest) {
     const sponsorship = searchParams.get("sponsorship") || "";
     const minMatch = parseInt(searchParams.get("minMatch") || "0", 10);
     const savedOnly = searchParams.get("savedOnly") === "true";
+    const sourceFilter = searchParams.get("source") || "";
 
     let sinceDate: Date | undefined;
     const now = Date.now();
@@ -50,6 +51,7 @@ export async function GET(req: NextRequest) {
         ...(workModel ? { workingModel: workModel } : {}),
         ...(clearance ? { clearanceStatus: clearance } : {}),
         ...(sponsorship ? { sponsorshipStatus: sponsorship } : {}),
+        ...(sourceFilter ? { source: { key: sourceFilter } } : {}),
         ...(savedOnly ? { savedBy: { some: { userId: user.id } } } : {}),
         ...(q
           ? {
