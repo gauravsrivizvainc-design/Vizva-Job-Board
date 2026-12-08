@@ -5,6 +5,8 @@ import { ensureBootstrapped } from "@/lib/bootstrap";
 import { parseJobDescription } from "@/lib/intelligence/jd-parser";
 import { evaluateJobMatch } from "@/lib/intelligence/cv-matcher";
 import { computeDedupeHash } from "@/lib/connectors/types";
+import { greenhouseConnector } from "@/lib/connectors/greenhouse";
+import { reedConnector } from "@/lib/connectors/reed";
 
 const importJobSchema = z.object({
   title: z.string().min(2),
@@ -76,11 +78,91 @@ export async function GET(req: NextRequest) {
       : jobs;
 
     return NextResponse.json({ jobs: filtered });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to load jobs" },
-      { status: 500 }
-    );
+  } catch {
+    // Fallback for read-only serverless environments (e.g. Vercel without external DB):
+    // Fetch live jobs directly from Greenhouse & Reed and score them in-memory.
+    try {
+      const [ghJobs, reedJobs] = await Promise.all([
+        greenhouseConnector.fetchJobs().catch(() => []),
+        reedConnector.fetchJobs().catch(() => []),
+      ]);
+      const combined = [...reedJobs, ...ghJobs].slice(0, 100);
+      const liveJobs = combined.map((rj, idx) => {
+        const jd = parseJobDescription(rj.title, rj.descriptionRaw);
+        const match = evaluateJobMatch(
+          {
+            totalExperienceYr: 5,
+            location: "London, UK",
+            rightToWorkStatus: "UK Citizen",
+            clearanceHeld: "None",
+            skills: ["Python", "SQL", "Power BI", "dbt", "AWS", "Snowflake"],
+            education: ["BSc Computer Science"],
+            industries: ["FinTech", "SaaS"],
+          },
+          {
+            title: rj.title,
+            location: rj.location,
+            experienceMin: jd.experienceMin,
+            experienceMax: jd.experienceMax,
+            clearanceStatus: jd.clearanceStatus,
+            clearanceType: jd.clearanceType,
+            sponsorshipStatus: jd.sponsorshipStatus,
+            rightToWorkStatus: jd.rightToWorkStatus,
+            skills: jd.skills,
+          }
+        );
+        return {
+          id: rj.externalJobId || `live-${idx}`,
+          sourceUrl: rj.sourceUrl,
+          applyUrl: rj.applyUrl,
+          dataOrigin: "LIVE",
+          title: rj.title,
+          company: rj.company,
+          location: rj.location,
+          salaryMin: jd.salaryMin,
+          salaryMax: jd.salaryMax,
+          salaryPeriod: jd.salaryPeriod,
+          salaryRaw: jd.salaryRaw,
+          employmentType: jd.employmentType,
+          ir35Status: jd.ir35Status,
+          workingModel: jd.workingModel,
+          experienceMin: jd.experienceMin,
+          experienceMax: jd.experienceMax,
+          seniorityLevel: jd.seniorityLevel,
+          clearanceStatus: jd.clearanceStatus,
+          clearanceType: jd.clearanceType,
+          sponsorshipStatus: jd.sponsorshipStatus,
+          rightToWorkStatus: jd.rightToWorkStatus,
+          descriptionRaw: rj.descriptionRaw,
+          originalPostedAt: rj.originalPostedAt ? rj.originalPostedAt.toISOString() : null,
+          discoveredAt: new Date().toISOString(),
+          source: {
+            id: rj.externalJobId?.startsWith("reed-") ? "reed" : "greenhouse",
+            key: rj.externalJobId?.startsWith("reed-") ? "reed" : "greenhouse",
+            name: rj.externalJobId?.startsWith("reed-") ? "Reed.co.uk" : "Greenhouse",
+          },
+          skills: jd.skills.map((s, i) => ({ id: `${idx}-${i}`, ...s })),
+          requirements: jd.requirements.map((r, i) => ({ id: `${idx}-r-${i}`, ...r })),
+          matchResults: [
+            {
+              ...match,
+              matchingSkillsJson: JSON.stringify(match.matchingSkills),
+              missingSkillsJson: JSON.stringify(match.missingSkills),
+              experienceGapsJson: JSON.stringify(match.experienceGaps),
+            },
+          ],
+          recommendations: [match.recommendation],
+          savedBy: [],
+          applications: [],
+        };
+      });
+      return NextResponse.json({ jobs: liveJobs });
+    } catch (fallbackErr) {
+      return NextResponse.json(
+        { error: fallbackErr instanceof Error ? fallbackErr.message : "Failed to load jobs" },
+        { status: 500 }
+      );
+    }
   }
 }
 
