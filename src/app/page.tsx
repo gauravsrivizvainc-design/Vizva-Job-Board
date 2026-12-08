@@ -20,6 +20,7 @@ import {
   Moon,
   CheckCircle2,
   AlertCircle,
+  LogOut,
 } from "lucide-react";
 import { JobListingDTO } from "@/types/jobradar";
 import { JobCard } from "@/components/JobCard";
@@ -337,6 +338,17 @@ export default function UKJobRadarPage() {
               >
                 <Plus className="h-4 w-4" />
                 Import Job URL / JD
+              </button>
+              <button
+                onClick={async () => {
+                  await fetch("/api/auth/logout", { method: "POST" });
+                  window.location.href = "/signup";
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800 cursor-pointer"
+                title="Sign Out"
+              >
+                <LogOut className="h-4 w-4" />
+                Sign Out
               </button>
             </div>
           </div>
