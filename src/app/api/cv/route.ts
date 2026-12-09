@@ -3,7 +3,28 @@ import { prisma } from "@/lib/prisma";
 import { ensureBootstrapped } from "@/lib/bootstrap";
 import { parseCVText } from "@/lib/intelligence/cv-matcher";
 
-export async function GET() {
+async function extractTextFromFile(file: File): Promise<string> {
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const name = file.name.toLowerCase();
+
+  if (name.endsWith(".pdf")) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const pdfParse = require("pdf-parse");
+    const data = await pdfParse(buffer);
+    return data.text || "";
+  }
+
+  if (name.endsWith(".docx")) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const mammoth = require("mammoth");
+    const result = await mammoth.extractRawText({ buffer });
+    return result.value || "";
+  }
+
+  return buffer.toString("utf-8");
+}
+
+export async function GET(req: NextRequest) {
   try {
     const user = await ensureBootstrapped();
     const fullUser = await prisma.user.findUnique({
@@ -17,28 +38,115 @@ export async function GET() {
       },
     });
     return NextResponse.json({ user: fullUser });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to load CV profile" },
-      { status: 500 }
-    );
+  } catch {
+    // Serverless fallback: read from ukjr_profile cookie
+    const profileCookie = req.cookies.get("ukjr_profile")?.value;
+    if (profileCookie) {
+      try {
+        const parsed = JSON.parse(profileCookie);
+        return NextResponse.json({
+          user: {
+            name: parsed.name || "Candidate",
+            profile: parsed,
+            candidateSkills: (parsed.skills || []).map((s: string, i: number) => ({
+              id: `skill-${i}`,
+              name: s,
+            })),
+            cvDocuments: [],
+            cvVersions: [],
+          },
+        });
+      } catch {
+        // ignore invalid cookie
+      }
+    }
+    return NextResponse.json({ user: null });
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const user = await ensureBootstrapped();
-    const body = await req.json();
-    const { action, fileName, rawText, versionName, targetRole, summary, skills } = body;
+    const contentType = req.headers.get("content-type") || "";
+    let rawText = "";
+    let fileName = "Uploaded_CV.txt";
+    let fileType = "TEXT";
+    let action = "PARSE_CV";
+    let versionName = "";
+    let targetRole = "";
+    let summary = "";
+    let skillsInput: string[] = [];
+    let location = "London, UK";
+    let rightToWorkStatus = "UK Citizen";
+    let clearanceHeld = "None";
 
-    if (action === "PARSE_CV") {
-      const parsed = parseCVText(rawText || "");
-      const doc = await prisma.cVDocument.create({
+    if (contentType.includes("multipart/form-data")) {
+      const formData = await req.formData();
+      const file = formData.get("file") as File | null;
+      const pasted = formData.get("rawText") as string | null;
+      location = (formData.get("location") as string) || location;
+      rightToWorkStatus = (formData.get("rightToWorkStatus") as string) || rightToWorkStatus;
+      clearanceHeld = (formData.get("clearanceHeld") as string) || clearanceHeld;
+
+      if (file && file.size > 0) {
+        fileName = file.name;
+        fileType = file.name.toLowerCase().endsWith(".pdf")
+          ? "PDF"
+          : file.name.toLowerCase().endsWith(".docx")
+          ? "DOCX"
+          : "TEXT";
+        rawText = await extractTextFromFile(file);
+      } else if (pasted) {
+        rawText = pasted;
+      }
+    } else {
+      const body = await req.json();
+      action = body.action || "PARSE_CV";
+      fileName = body.fileName || fileName;
+      rawText = body.rawText || "";
+      versionName = body.versionName || "";
+      targetRole = body.targetRole || "";
+      summary = body.summary || "";
+      skillsInput = body.skills || [];
+      location = body.location || location;
+      rightToWorkStatus = body.rightToWorkStatus || rightToWorkStatus;
+      clearanceHeld = body.clearanceHeld || clearanceHeld;
+    }
+
+    if (action === "CREATE_VERSION") {
+      try {
+        const user = await ensureBootstrapped();
+        const version = await prisma.cVVersion.create({
+          data: {
+            userId: user.id,
+            name: versionName || "Tailored CV",
+            targetRole,
+            summary,
+            skillsJson: JSON.stringify(skillsInput),
+            experienceJson: JSON.stringify([]),
+          },
+        });
+        return NextResponse.json({ version });
+      } catch {
+        return NextResponse.json({
+          version: { id: `ver-${Date.now()}`, name: versionName || "Tailored CV", targetRole, summary },
+        });
+      }
+    }
+
+    if (!rawText.trim()) {
+      return NextResponse.json({ error: "Please upload a PDF/DOCX file or paste CV text." }, { status: 400 });
+    }
+
+    const parsed = parseCVText(rawText);
+
+    try {
+      const user = await ensureBootstrapped();
+      await prisma.cVDocument.create({
         data: {
           userId: user.id,
-          fileName: fileName || "Uploaded_CV.txt",
-          fileType: "TEXT",
-          rawText: rawText || "",
+          fileName,
+          fileType,
+          rawText: rawText.slice(0, 50000),
           parsedJson: JSON.stringify(parsed),
           isMaster: true,
         },
@@ -52,31 +160,36 @@ export async function POST(req: NextRequest) {
         });
       }
 
-      if (parsed.estimatedYears !== null) {
-        await prisma.userProfile.update({
-          where: { userId: user.id },
-          data: { totalExperienceYr: parsed.estimatedYears },
-        });
-      }
-
-      return NextResponse.json({ document: doc, parsed });
-    }
-
-    if (action === "CREATE_VERSION") {
-      const version = await prisma.cVVersion.create({
+      await prisma.userProfile.update({
+        where: { userId: user.id },
         data: {
-          userId: user.id,
-          name: versionName || "Tailored CV",
-          targetRole: targetRole || "",
-          summary: summary || "",
-          skillsJson: JSON.stringify(skills || []),
-          experienceJson: JSON.stringify([]),
+          totalExperienceYr: parsed.estimatedYears ?? undefined,
+          location,
+          rightToWorkStatus,
+          clearanceHeld,
         },
       });
-      return NextResponse.json({ version });
+    } catch {
+      // Serverless / read-only DB fallback: store in cookie
     }
 
-    return NextResponse.json({ error: "Invalid action" }, { status: 400 });
+    const profilePayload = {
+      skills: parsed.skills,
+      totalExperienceYr: parsed.estimatedYears,
+      education: parsed.education,
+      location,
+      rightToWorkStatus,
+      clearanceHeld,
+      fileName,
+    };
+
+    const res = NextResponse.json({ parsed, profile: profilePayload });
+    res.cookies.set("ukjr_profile", JSON.stringify(profilePayload), {
+      httpOnly: true,
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30,
+    });
+    return res;
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to process CV" },

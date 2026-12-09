@@ -69,7 +69,7 @@ export default function SignUpPage() {
       if (!res.ok) {
         setError(data.error || "Authentication failed");
       } else {
-        router.push("/");
+        router.push(mode === "signup" ? "/onboarding" : "/");
       }
     } catch {
       setError("Network error during authentication.");

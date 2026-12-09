@@ -558,20 +558,35 @@ export default function UKJobRadarPage() {
 
                 <form onSubmit={handleParseCV} className="pt-3 border-t border-zinc-800 space-y-2">
                   <label className="block text-xs font-medium text-zinc-300">
-                    Paste Master CV Text (to extract skills & experience)
+                    Upload PDF/DOCX Resume or Paste CV Text
                   </label>
+                  <input
+                    type="file"
+                    accept=".pdf,.docx,.txt"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const fd = new FormData();
+                      fd.append("file", file);
+                      await fetch("/api/cv", { method: "POST", body: fd });
+                      showToast(`Uploaded & parsed ${file.name}`);
+                      fetchCV();
+                      fetchJobs();
+                    }}
+                    className="block w-full text-xs text-zinc-400 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-zinc-200 hover:file:bg-zinc-700 cursor-pointer"
+                  />
                   <textarea
-                    rows={5}
+                    rows={4}
                     value={cvText}
                     onChange={(e) => setCvText(e.target.value)}
-                    placeholder="Paste your CV text here..."
+                    placeholder="Or paste your CV text here..."
                     className="w-full rounded-lg border border-zinc-800 bg-zinc-950 p-2.5 text-xs text-zinc-100"
                   />
                   <button
                     type="submit"
                     className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 cursor-pointer"
                   >
-                    Parse & Update Profile
+                    Parse &amp; Update Profile
                   </button>
                 </form>
               </div>
@@ -601,26 +616,47 @@ export default function UKJobRadarPage() {
                         className="w-full rounded-lg border border-zinc-800 bg-zinc-950 p-2.5 text-xs text-zinc-100"
                       />
                     </div>
-                    <button
-                      onClick={async () => {
-                        await fetch("/api/cv", {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({
-                            action: "CREATE_VERSION",
-                            versionName: `${tailorJob.company} - ${tailorJob.title}`,
-                            targetRole: tailorJob.title,
-                            summary: tailorSummary,
-                            skills: (cvUser?.candidateSkills || []).map((s: any) => s.name),
-                          }),
-                        });
-                        showToast("Saved tailored CV version.");
-                        fetchCV();
-                      }}
-                      className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 cursor-pointer"
-                    >
-                      Save Tailored CV Version
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        onClick={async () => {
+                          await fetch("/api/cv", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              action: "CREATE_VERSION",
+                              versionName: `${tailorJob.company} - ${tailorJob.title}`,
+                              targetRole: tailorJob.title,
+                              summary: tailorSummary,
+                              skills: (cvUser?.candidateSkills || []).map((s: any) => s.name),
+                            }),
+                          });
+                          showToast("Saved tailored CV version.");
+                          fetchCV();
+                        }}
+                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 cursor-pointer"
+                      >
+                        Save Tailored CV Version
+                      </button>
+                      <button
+                        onClick={() => {
+                          const blob = new Blob(
+                            [
+                              `TAILORED CV — ${tailorJob.title} (${tailorJob.company})\n\nSUMMARY:\n${tailorSummary}\n\nSKILLS:\n${(cvUser?.candidateSkills || []).map((s: any) => s.name).join(", ")}\n`,
+                            ],
+                            { type: "text/plain;charset=utf-8" }
+                          );
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement("a");
+                          a.href = url;
+                          a.download = `Tailored_CV_${tailorJob.company.replace(/\s+/g, "_")}.txt`;
+                          a.click();
+                          URL.revokeObjectURL(url);
+                        }}
+                        className="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-700 cursor-pointer"
+                      >
+                        Export Tailored CV
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <p className="text-xs text-zinc-400">
@@ -658,9 +694,27 @@ export default function UKJobRadarPage() {
                         <td className="p-3 text-zinc-400">{app.job.company}</td>
                         <td className="p-3 text-zinc-400">{app.job.source.name}</td>
                         <td className="p-3">
-                          <span className="rounded bg-indigo-500/20 px-2 py-0.5 text-[11px] text-indigo-300">
-                            {app.status}
-                          </span>
+                          <select
+                            value={app.status}
+                            onChange={async (e) => {
+                              const newStatus = e.target.value;
+                              await fetch("/api/applications", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ jobId: app.jobId, status: newStatus }),
+                              });
+                              showToast(`Updated status to ${newStatus}`);
+                              fetchApplications();
+                            }}
+                            className="rounded bg-indigo-500/20 px-2 py-1 text-[11px] text-indigo-300 border border-indigo-500/30 cursor-pointer"
+                          >
+                            <option value="SAVED">SAVED</option>
+                            <option value="APPLIED">APPLIED</option>
+                            <option value="INTERVIEW">INTERVIEW</option>
+                            <option value="OFFER">OFFER</option>
+                            <option value="REJECTED">REJECTED</option>
+                            <option value="ON_HOLD">ON HOLD</option>
+                          </select>
                         </td>
                         <td className="p-3 text-zinc-500">
                           {app.appliedAt ? new Date(app.appliedAt).toLocaleDateString() : "—"}
