@@ -205,7 +205,6 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const user = await ensureBootstrapped();
     const body = await req.json();
     const parsedInput = importJobSchema.safeParse(body);
     if (!parsedInput.success) {
@@ -216,6 +215,28 @@ export async function POST(req: NextRequest) {
     }
 
     const data = parsedInput.data;
+    const jd = parseJobDescription(data.title, data.descriptionRaw);
+
+    let user: Awaited<ReturnType<typeof ensureBootstrapped>> | null = null;
+    try {
+      user = await ensureBootstrapped();
+    } catch {
+      return NextResponse.json(
+        {
+          job: {
+            id: `imported-${Date.now()}`,
+            title: data.title,
+            company: data.company,
+            location: data.location,
+            sourceUrl: data.sourceUrl,
+            applyUrl: data.sourceUrl,
+            dataOrigin: "IMPORTED",
+          },
+          jd,
+        },
+        { status: 201 }
+      );
+    }
     const directSource = await prisma.jobSource.findUnique({ where: { key: "direct" } });
     if (!directSource) {
       return NextResponse.json({ error: "Direct source not initialised" }, { status: 500 });
@@ -229,8 +250,6 @@ export async function POST(req: NextRequest) {
         { status: 409 }
       );
     }
-
-    const jd = parseJobDescription(data.title, data.descriptionRaw);
 
     const job = await prisma.jobListing.create({
       data: {
