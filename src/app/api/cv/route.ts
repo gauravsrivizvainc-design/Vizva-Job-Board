@@ -8,10 +8,18 @@ async function extractTextFromFile(file: File): Promise<string> {
   const name = file.name.toLowerCase();
 
   if (name.endsWith(".pdf")) {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const pdfParse = require("pdf-parse");
-    const data = await pdfParse(buffer);
-    return data.text || "";
+    try {
+      if (typeof globalThis.DOMMatrix === "undefined") {
+        (globalThis as Record<string, unknown>).DOMMatrix = class DOMMatrix {};
+      }
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const pdfParse = require("pdf-parse");
+      const data = await pdfParse(buffer);
+      if (data?.text) return data.text;
+    } catch {
+      // Fallback: extract readable ASCII/UTF-8 text from PDF stream
+    }
+    return buffer.toString("latin1").replace(/[^\x20-\x7E\n]/g, " ");
   }
 
   if (name.endsWith(".docx")) {
