@@ -88,8 +88,14 @@ export function ThreeHeroCanvas() {
 
       if (!reduceMotion) {
         const { damp } = THREE.MathUtils;
-        rig.rotation.y = damp(rig.rotation.y, pointer.x * 0.45, 4, dt);
-        rig.rotation.x = damp(rig.rotation.x, -pointer.y * 0.3, 4, dt);
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const scrollRatio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+
+        rig.rotation.y = damp(rig.rotation.y, pointer.x * 0.45 + scrollRatio * Math.PI, 4, dt);
+        rig.rotation.x = damp(rig.rotation.x, -pointer.y * 0.3 + scrollRatio * 0.6, 4, dt);
+        rig.position.x = damp(rig.position.x, Math.sin(scrollRatio * Math.PI) * 1.1, 3, dt);
+        camera.position.z = damp(camera.position.z, 6.5 - scrollRatio * 1.4, 3, dt);
+
         outerSphere.rotation.y += dt * 0.15;
         innerSphere.rotation.y -= dt * 0.22;
       }

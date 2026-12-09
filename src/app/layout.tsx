@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { ThreeHeroCanvas } from "@/components/ThreeHeroCanvas";
 
 export const metadata: Metadata = {
   title: "Vizva Job Board — Discover Faster. Understand Instantly. Apply Smarter.",
@@ -15,7 +16,8 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className="min-h-screen bg-zinc-950 text-zinc-100 antialiased">
-        {children}
+        <ThreeHeroCanvas />
+        <div className="relative z-10">{children}</div>
       </body>
     </html>
   );
