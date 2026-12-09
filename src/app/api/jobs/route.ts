@@ -10,11 +10,11 @@ import { reedConnector } from "@/lib/connectors/reed";
 import { ziprecruiterConnector } from "@/lib/connectors/ziprecruiter";
 
 const importJobSchema = z.object({
-  title: z.string().min(2),
+  title: z.string().min(1),
   company: z.string().min(1),
   location: z.string().min(1).default("United Kingdom"),
   sourceUrl: z.string().url(),
-  descriptionRaw: z.string().min(20),
+  descriptionRaw: z.string().min(1),
   originalPostedAt: z.string().optional().nullable(),
 });
 
