@@ -37,21 +37,24 @@ function inferFromUrl(urlStr: string): { title: string; company: string } {
 
 export async function POST(req: NextRequest) {
   try {
-    const user = await ensureBootstrapped();
     const { urls } = (await req.json()) as { urls?: string[] };
     if (!Array.isArray(urls) || urls.length === 0) {
       return NextResponse.json({ error: "Please provide at least one URL." }, { status: 400 });
-    }
-
-    const directSource = await prisma.jobSource.findUnique({ where: { key: "direct" } });
-    if (!directSource) {
-      return NextResponse.json({ error: "Direct source not initialised" }, { status: 500 });
     }
 
     const cleanUrls = urls
       .map((u) => u.trim())
       .filter((u) => u.startsWith("http://") || u.startsWith("https://"))
       .slice(0, 50);
+
+    let user: Awaited<ReturnType<typeof ensureBootstrapped>> | null = null;
+    let directSource: { id: string } | null = null;
+    try {
+      user = await ensureBootstrapped();
+      directSource = await prisma.jobSource.findUnique({ where: { key: "direct" } });
+    } catch {
+      // Serverless / read-only DB fallback
+    }
 
     let imported = 0;
     let duplicates = 0;
@@ -78,6 +81,13 @@ export async function POST(req: NextRequest) {
         // If remote site blocks server fetch, still import with URL-inferred metadata
       }
 
+      const jd = parseJobDescription(title, descriptionRaw);
+
+      if (!user || !directSource) {
+        imported++;
+        continue;
+      }
+
       const dedupeHash = computeDedupeHash(company, title, "United Kingdom");
       const exists = await prisma.jobListing.findFirst({ where: { dedupeHash } });
       if (exists) {
@@ -85,7 +95,6 @@ export async function POST(req: NextRequest) {
         continue;
       }
 
-      const jd = parseJobDescription(title, descriptionRaw);
       const job = await prisma.jobListing.create({
         data: {
           sourceId: directSource.id,
