@@ -441,6 +441,7 @@ export default function UKJobRadarPage() {
                     <option value="">All Types</option>
                     <option value="Permanent">Permanent</option>
                     <option value="Contract">Contract</option>
+                    <option value="Trainee / Apprenticeship">Trainee / Apprenticeship</option>
                   </select>
                   <select
                     value={workModel}

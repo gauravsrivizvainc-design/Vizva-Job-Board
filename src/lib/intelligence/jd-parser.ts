@@ -250,7 +250,8 @@ export function parseJobDescription(title: string, description: string): ParsedJ
   }
 
   let employmentType = "Not Mentioned";
-  if (/\b(permanent|perm|full[-\s]?time)\b/i.test(text)) employmentType = "Permanent";
+  if (/\b(trainee|apprentice(?:ship)?|internship)\b/i.test(title + " " + text)) employmentType = "Trainee / Apprenticeship";
+  else if (/\b(permanent|perm|full[-\s]?time)\b/i.test(text)) employmentType = "Permanent";
   else if (/\b(contract|contractor|interim)\b/i.test(text)) employmentType = "Contract";
   else if (/\b(fixed[-\s]?term|ftc)\b/i.test(text)) employmentType = "Fixed-term";
 
