@@ -6,6 +6,7 @@ export function middleware(req: NextRequest) {
   // Allow public signup page, auth API, and Next.js static assets
   if (
     pathname.startsWith("/signup") ||
+    pathname.startsWith("/crt") ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/api/admin") ||
     pathname.startsWith("/api/auth/register") ||

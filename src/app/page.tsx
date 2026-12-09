@@ -337,6 +337,12 @@ export default function UKJobRadarPage() {
               </p>
             </div>
             <div className="flex items-center gap-2">
+              <a
+                href="/crt"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6FF00]/40 bg-[#D6FF00]/10 px-3 py-2 text-xs font-semibold text-[#D6FF00] hover:bg-[#D6FF00]/20"
+              >
+                CRT 3D Mode
+              </a>
               <button
                 onClick={() => setImportOpen(true)}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-500 cursor-pointer"
