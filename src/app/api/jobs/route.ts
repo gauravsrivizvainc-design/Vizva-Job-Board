@@ -194,7 +194,12 @@ export async function GET(req: NextRequest) {
           applications: [],
         };
       })
-        .filter((j) => (!sourceFilter ? true : j.source.key === sourceFilter));
+        .filter((j) => (!sourceFilter ? true : j.source.key === sourceFilter))
+        .sort((a, b) => {
+          const tA = new Date(a.originalPostedAt || a.discoveredAt).getTime();
+          const tB = new Date(b.originalPostedAt || b.discoveredAt).getTime();
+          return tB - tA;
+        });
       return NextResponse.json({ jobs: liveJobs });
     } catch (fallbackErr) {
       return NextResponse.json(
