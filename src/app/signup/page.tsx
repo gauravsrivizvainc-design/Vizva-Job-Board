@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
+import { ThreeHeroCanvas } from "@/components/ThreeHeroCanvas";
 import {
   ArrowDown,
   ArrowRight,
@@ -84,6 +85,9 @@ export default function SignUpPage() {
       style={{ perspective: 1200 }}
       className="relative min-h-screen overflow-x-hidden bg-zinc-950 text-zinc-100 selection:bg-indigo-500/30"
     >
+      {/* Real Three.js WebGL 3D Interactive Sphere */}
+      <ThreeHeroCanvas />
+
       {/* Top Scroll Progress Bar */}
       <motion.div
         className="fixed top-0 left-0 right-0 z-50 h-[3px] origin-left bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400"
