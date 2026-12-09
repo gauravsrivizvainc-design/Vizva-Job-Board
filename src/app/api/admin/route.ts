@@ -38,7 +38,8 @@ export async function GET(req: NextRequest) {
       recentJobs,
       syncLogs,
     });
-  } catch {
+  } catch (err) {
+    const dbErr = err instanceof Error ? err.message : "Unknown DB error";
     const [ghJobs, reedJobs] = await Promise.all([
       greenhouseConnector.fetchJobs().catch(() => []),
       reedConnector.fetchJobs().catch(() => []),
@@ -71,8 +72,7 @@ export async function GET(req: NextRequest) {
       sources: liveSources,
       recentJobs: liveRecent,
       syncLogs: [],
-      serverlessNotice:
-        "Running in read-only serverless mode (showing live API feeds). Connect PostgreSQL DATABASE_URL for persistent admin writes.",
+      serverlessNotice: `Serverless fallback (${dbErr})`,
     });
   }
 }
