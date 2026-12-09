@@ -96,7 +96,13 @@ export async function GET(req: NextRequest) {
         reedConnector.fetchJobs().catch(() => []),
         ziprecruiterConnector.fetchJobs().catch(() => []),
       ]);
-      const combined = [...zrJobs, ...reedJobs, ...ghJobs].slice(0, 250);
+      const combined = [];
+      const maxLen = Math.max(zrJobs.length, reedJobs.length, ghJobs.length);
+      for (let i = 0; i < maxLen && combined.length < 250; i++) {
+        if (i < zrJobs.length) combined.push(zrJobs[i]);
+        if (i < ghJobs.length) combined.push(ghJobs[i]);
+        if (i < reedJobs.length) combined.push(reedJobs[i]);
+      }
       const liveJobs = combined
         .map((rj, idx) => {
           const srcKey = rj.externalJobId?.startsWith("li-")
