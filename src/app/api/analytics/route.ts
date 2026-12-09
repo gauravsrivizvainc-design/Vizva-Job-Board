@@ -50,10 +50,16 @@ export async function GET(req: NextRequest) {
       clearanceDistribution: toSortedArray(clearanceCounts),
       sponsorshipDistribution: toSortedArray(sponsorshipCounts),
     });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to compute analytics" },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({
+      totalJobs: 0,
+      days: 7,
+      topSkills: [],
+      topCompanies: [],
+      topLocations: [],
+      employmentDistribution: [],
+      clearanceDistribution: [],
+      sponsorshipDistribution: [],
+    });
   }
 }
