@@ -7,6 +7,7 @@ import { evaluateJobMatch } from "@/lib/intelligence/cv-matcher";
 import { computeDedupeHash } from "@/lib/connectors/types";
 import { greenhouseConnector } from "@/lib/connectors/greenhouse";
 import { reedConnector } from "@/lib/connectors/reed";
+import { ziprecruiterConnector } from "@/lib/connectors/ziprecruiter";
 
 const importJobSchema = z.object({
   title: z.string().min(2),
@@ -90,11 +91,12 @@ export async function GET(req: NextRequest) {
     // Fallback for read-only serverless environments (e.g. Vercel without external DB):
     // Fetch live jobs directly from Greenhouse & Reed and score them in-memory.
     try {
-      const [ghJobs, reedJobs] = await Promise.all([
+      const [ghJobs, reedJobs, zrJobs] = await Promise.all([
         greenhouseConnector.fetchJobs().catch(() => []),
         reedConnector.fetchJobs().catch(() => []),
+        ziprecruiterConnector.fetchJobs().catch(() => []),
       ]);
-      const combined = [...reedJobs, ...ghJobs].slice(0, 250);
+      const combined = [...zrJobs, ...reedJobs, ...ghJobs].slice(0, 250);
       const liveJobs = combined
         .map((rj, idx) => {
           const srcKey = rj.externalJobId?.startsWith("li-")

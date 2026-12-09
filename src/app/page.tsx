@@ -478,6 +478,7 @@ export default function UKJobRadarPage() {
                     <option value="">All Sources</option>
                     <option value="reed">Reed.co.uk</option>
                     <option value="greenhouse">Greenhouse</option>
+                    <option value="ziprecruiter">ZipRecruiter UK</option>
                     <option value="direct">Direct Employer Pages</option>
                   </select>
                   <select
