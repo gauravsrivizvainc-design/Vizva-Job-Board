@@ -18,9 +18,10 @@ const importJobSchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const sourceFilter = searchParams.get("source") || "";
   try {
     const user = await ensureBootstrapped();
-    const { searchParams } = new URL(req.url);
 
     const q = searchParams.get("q")?.trim() || "";
     const freshness = searchParams.get("freshness") || "";
@@ -30,7 +31,6 @@ export async function GET(req: NextRequest) {
     const sponsorship = searchParams.get("sponsorship") || "";
     const minMatch = parseInt(searchParams.get("minMatch") || "0", 10);
     const savedOnly = searchParams.get("savedOnly") === "true";
-    const sourceFilter = searchParams.get("source") || "";
 
     let sinceDate: Date | undefined;
     const now = Date.now();
@@ -90,13 +90,11 @@ export async function GET(req: NextRequest) {
     // Fallback for read-only serverless environments (e.g. Vercel without external DB):
     // Fetch live jobs directly from Greenhouse & Reed and score them in-memory.
     try {
-      const [ghJobs, reedJobs, jsearchJobs, atsJobs] = await Promise.all([
+      const [ghJobs, reedJobs] = await Promise.all([
         greenhouseConnector.fetchJobs().catch(() => []),
         reedConnector.fetchJobs().catch(() => []),
-        jsearchConnector.fetchJobs().catch(() => []),
-        activeAtsConnector.fetchJobs().catch(() => []),
       ]);
-      const combined = [...atsJobs, ...jsearchJobs, ...reedJobs, ...ghJobs].slice(0, 200);
+      const combined = [...reedJobs, ...ghJobs].slice(0, 250);
       const liveJobs = combined
         .map((rj, idx) => {
           const srcKey = rj.externalJobId?.startsWith("li-")
