@@ -2,6 +2,7 @@ import { JobSourceConnector, ConnectionStatus } from "./types";
 import { greenhouseConnector } from "./greenhouse";
 import { reedConnector } from "./reed";
 import { ziprecruiterConnector } from "./ziprecruiter";
+import { adzunaConnector } from "./adzuna";
 
 function createStubConnector(
   key: string,
@@ -26,6 +27,7 @@ export const ALL_CONNECTORS: JobSourceConnector[] = [
   greenhouseConnector,
   reedConnector,
   ziprecruiterConnector,
+  adzunaConnector,
   createStubConnector("govuk", "GOV.UK Find a Job", "Government", "REQUIRES_CREDENTIALS", "DWP Find a Job partner feed — requires API credentials."),
   createStubConnector("nhs_jobs", "NHS Jobs", "Government", "REQUIRES_CREDENTIALS", "NHS Jobs XML/API feed — requires employer/partner feed configuration."),
   createStubConnector("civil_service", "Civil Service Jobs", "Government", "MANUAL_IMPORT_ONLY", "No public unauthenticated API; use Manual Job URL Import."),
