@@ -10,6 +10,8 @@ interface ImportJobModalProps {
 }
 
 export function ImportJobModal({ open, onClose, onImported }: ImportJobModalProps) {
+  const [mode, setMode] = useState<"single" | "bulk">("single");
+  const [bulkUrls, setBulkUrls] = useState("");
   const [title, setTitle] = useState("");
   const [company, setCompany] = useState("");
   const [location, setLocation] = useState("London, UK");
@@ -48,6 +50,35 @@ export function ImportJobModal({ open, onClose, onImported }: ImportJobModalProp
     }
   }
 
+  async function handleBulkSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    try {
+      const urls = bulkUrls
+        .split(/\r?\n/)
+        .map((u) => u.trim())
+        .filter(Boolean);
+      const res = await fetch("/api/jobs/bulk-import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ urls }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Bulk import failed");
+      } else {
+        setBulkUrls("");
+        onImported();
+        onClose();
+      }
+    } catch {
+      setError("Network error during bulk import");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
       <div className="w-full max-w-xl rounded-2xl border border-zinc-800 bg-zinc-950 p-6 shadow-2xl">
@@ -58,6 +89,66 @@ export function ImportJobModal({ open, onClose, onImported }: ImportJobModalProp
           </button>
         </div>
 
+        <div className="mt-3 flex rounded-lg border border-zinc-800 bg-zinc-900 p-1 text-xs font-medium">
+          <button
+            type="button"
+            onClick={() => setMode("single")}
+            className={`flex-1 rounded-md py-1.5 cursor-pointer ${
+              mode === "single" ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-zinc-200"
+            }`}
+          >
+            Single Job + JD
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("bulk")}
+            className={`flex-1 rounded-md py-1.5 cursor-pointer ${
+              mode === "bulk" ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-zinc-200"
+            }`}
+          >
+            Bulk URLs (Paste Many Links)
+          </button>
+        </div>
+
+        {mode === "bulk" ? (
+          <form onSubmit={handleBulkSubmit} className="mt-4 space-y-3 text-sm">
+            {error && (
+              <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-300">
+                {error}
+              </div>
+            )}
+            <div>
+              <label className="block text-xs text-zinc-400 mb-1">
+                Paste Job URLs (one per line, up to 50) *
+              </label>
+              <textarea
+                required
+                rows={8}
+                value={bulkUrls}
+                onChange={(e) => setBulkUrls(e.target.value)}
+                placeholder={"https://www.linkedin.com/jobs/view/...\nhttps://www.reed.co.uk/jobs/...\nhttps://boards.greenhouse.io/..."}
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 p-3 text-xs text-zinc-100 focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-lg border border-zinc-700 px-3 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 cursor-pointer"
+              >
+                <PlusCircle className="h-3.5 w-3.5" />
+                {loading ? "Analysing & Importing..." : "Bulk Import & Analyse All"}
+              </button>
+            </div>
+          </form>
+        ) : (
         <form onSubmit={handleSubmit} className="mt-4 space-y-3 text-sm">
           {error && (
             <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-300">
@@ -137,6 +228,7 @@ export function ImportJobModal({ open, onClose, onImported }: ImportJobModalProp
             </button>
           </div>
         </form>
+        )}
       </div>
     </div>
   );
