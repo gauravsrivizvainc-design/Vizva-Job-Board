@@ -18,20 +18,22 @@ const importJobSchema = z.object({
   originalPostedAt: z.string().optional().nullable(),
 });
 
+let serverlessCache: { timestamp: number; jobs: any[] } | null = null;
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const sourceFilter = searchParams.get("source") || "";
+  const q = searchParams.get("q")?.trim() || "";
+  const freshness = searchParams.get("freshness") || "";
+  const empType = searchParams.get("employmentType") || "";
+  const workModel = searchParams.get("workingModel") || "";
+  const clearance = searchParams.get("clearance") || "";
+  const sponsorship = searchParams.get("sponsorship") || "";
+  const minMatch = parseInt(searchParams.get("minMatch") || "0", 10);
+  const savedOnly = searchParams.get("savedOnly") === "true";
+
   try {
     const user = await ensureBootstrapped();
-
-    const q = searchParams.get("q")?.trim() || "";
-    const freshness = searchParams.get("freshness") || "";
-    const empType = searchParams.get("employmentType") || "";
-    const workModel = searchParams.get("workingModel") || "";
-    const clearance = searchParams.get("clearance") || "";
-    const sponsorship = searchParams.get("sponsorship") || "";
-    const minMatch = parseInt(searchParams.get("minMatch") || "0", 10);
-    const savedOnly = searchParams.get("savedOnly") === "true";
 
     let sinceDate: Date | undefined;
     const now = Date.now();
