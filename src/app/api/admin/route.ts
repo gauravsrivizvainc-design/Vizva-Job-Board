@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ensureBootstrapped } from "@/lib/bootstrap";
+import { ALL_CONNECTORS } from "@/lib/connectors/registry";
+import { greenhouseConnector } from "@/lib/connectors/greenhouse";
+import { reedConnector } from "@/lib/connectors/reed";
 
 function isAdmin(req: NextRequest) {
   return req.cookies.get("ukjr_admin")?.value === "authenticated";
@@ -36,12 +39,40 @@ export async function GET(req: NextRequest) {
       syncLogs,
     });
   } catch {
+    const [ghJobs, reedJobs] = await Promise.all([
+      greenhouseConnector.fetchJobs().catch(() => []),
+      reedConnector.fetchJobs().catch(() => []),
+    ]);
+    const liveRecent = [...reedJobs.slice(0, 15), ...ghJobs.slice(0, 15)].map((j, idx) => ({
+      id: j.externalJobId || `live-${idx}`,
+      title: j.title,
+      company: j.company,
+      clearanceStatus: "NOT_MENTIONED",
+      isActive: true,
+      source: { name: j.externalJobId?.startsWith("reed-") ? "Reed.co.uk" : "Greenhouse" },
+    }));
+    const liveSources = ALL_CONNECTORS.map((c) => ({
+      id: c.key,
+      name: c.name,
+      connectionStatus: c.connectionStatus,
+      isEnabled: c.connectionStatus === "CONNECTED",
+      _count: {
+        jobs:
+          c.key === "greenhouse" ? ghJobs.length : c.key === "reed" ? reedJobs.length : 0,
+      },
+    }));
+
     return NextResponse.json({
-      stats: { totalJobs: 0, activeJobs: 0, archivedJobs: 0 },
-      sources: [],
-      recentJobs: [],
+      stats: {
+        totalJobs: ghJobs.length + reedJobs.length,
+        activeJobs: ghJobs.length + reedJobs.length,
+        archivedJobs: 0,
+      },
+      sources: liveSources,
+      recentJobs: liveRecent,
       syncLogs: [],
-      serverlessNotice: "Running in read-only serverless mode. Connect PostgreSQL DATABASE_URL for persistent admin writes.",
+      serverlessNotice:
+        "Running in read-only serverless mode (showing live API feeds). Connect PostgreSQL DATABASE_URL for persistent admin writes.",
     });
   }
 }
