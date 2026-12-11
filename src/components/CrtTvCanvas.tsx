@@ -55,6 +55,7 @@ export function CrtTvCanvas({
     camera.position.set(0, 0, 7.2);
 
     const tvGroup = new THREE.Group();
+    tvGroup.visible = false; // Sketchfab realistic 3D OLD TV is the hero centerpiece
     tvGroup.rotation.set(0.08, -0.18, 0.04);
     scene.add(tvGroup);
 
