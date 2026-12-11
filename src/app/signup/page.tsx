@@ -90,6 +90,14 @@ export default function SignUpPage() {
         style={{ scaleX: scrollYProgress }}
       />
 
+      {/* Quick Switch to 3D CRT Experience */}
+      <a
+        href="/crt"
+        className="fixed top-4 right-5 z-50 inline-flex items-center gap-1.5 rounded-full border border-[#D6FF00]/40 bg-[#111111]/90 px-4 py-1.5 text-xs font-bold text-[#D6FF00] shadow-lg backdrop-blur-md hover:bg-[#D6FF00] hover:text-black transition-colors"
+      >
+        📺 Launch 3D CRT Experience
+      </a>
+
       {/* Aceternity-style Ambient Spotlight & Grid */}
       <div className="pointer-events-none fixed inset-0 z-0">
         <div className="absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-indigo-600/15 blur-[130px]" />
