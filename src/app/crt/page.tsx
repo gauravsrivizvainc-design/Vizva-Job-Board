@@ -17,6 +17,7 @@ export default function CrtExperiencePage() {
   const [soundOn, setSoundOn] = useState(false);
   const [knockTrigger, setKnockTrigger] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [cursorPos, setCursorPos] = useState({ x: 50, y: 50 });
 
   const activeCategory = STANDARD_CATEGORIES[channelIdx];
 
@@ -40,7 +41,22 @@ export default function CrtExperiencePage() {
   const currentJob = jobs[jobIdx % Math.max(1, jobs.length)];
 
   return (
-    <div className="relative min-h-[360vh] bg-[#050505] text-[#F5F5F0] selection:bg-[#D6FF00] selection:text-black">
+    <div
+      onPointerMove={(e) => {
+        setCursorPos({
+          x: (e.clientX / window.innerWidth) * 100,
+          y: (e.clientY / window.innerHeight) * 100,
+        });
+      }}
+      className="relative min-h-[360vh] bg-[#050505] text-[#F5F5F0] selection:bg-[#D6FF00] selection:text-black"
+    >
+      {/* Hover Color Tracing Spotlight */}
+      <div
+        className="pointer-events-none fixed inset-0 z-10 transition-opacity duration-300"
+        style={{
+          background: `radial-gradient(480px circle at ${cursorPos.x}% ${cursorPos.y}%, rgba(214, 255, 0, 0.14), transparent 70%)`,
+        }}
+      />
       <LimeCursor />
       <CrtTvCanvas
         powerOn={powerOn}

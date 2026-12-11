@@ -109,6 +109,31 @@ export function CrtTvCanvas({
     limeLight.position.set(-0.2, 0.1, 2.2);
     scene.add(limeLight);
 
+    // Multiple Orbiting 3D Items (Endless Loop)
+    const orbitGroup = new THREE.Group();
+    scene.add(orbitGroup);
+    const orbitItems: THREE.Mesh[] = [];
+    const itemGeos = [
+      new THREE.OctahedronGeometry(0.24, 0),
+      new THREE.TorusGeometry(0.22, 0.06, 12, 24),
+      new THREE.BoxGeometry(0.28, 0.28, 0.28),
+      new THREE.TetrahedronGeometry(0.25, 0),
+    ];
+    const itemMat = new THREE.MeshStandardMaterial({
+      color: "#D6FF00",
+      emissive: "#A8D900",
+      emissiveIntensity: 0.4,
+      wireframe: true,
+    });
+    for (let i = 0; i < 8; i++) {
+      const mesh = new THREE.Mesh(itemGeos[i % itemGeos.length], itemMat);
+      const angle = (i / 8) * Math.PI * 2;
+      const radius = 3.1 + (i % 2) * 0.7;
+      mesh.position.set(Math.cos(angle) * radius, Math.sin(angle * 2) * 0.9, Math.sin(angle) * radius * 0.6);
+      orbitGroup.add(mesh);
+      orbitItems.push(mesh);
+    }
+
     const sun = new THREE.DirectionalLight("#ffffff", 1.8);
     sun.position.set(4, 5, 5);
     scene.add(sun);
@@ -145,6 +170,13 @@ export function CrtTvCanvas({
         } else {
           tvGroup.position.z = damp(tvGroup.position.z, 0, 6, dt);
         }
+
+        // Endless loop rotation for orbiting 3D items
+        orbitGroup.rotation.y += dt * 0.35;
+        orbitItems.forEach((m, idx) => {
+          m.rotation.x += dt * (0.4 + idx * 0.05);
+          m.rotation.y += dt * 0.5;
+        });
       }
 
       screenMat.emissiveIntensity = st.powerOn ? 0.85 : 0.02;
