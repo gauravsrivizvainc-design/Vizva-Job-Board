@@ -172,6 +172,16 @@ export default function CrtExperiencePage() {
           </p>
         </div>
 
+        {/* Realistic Sketchfab 3D OLD TV Centerpiece */}
+        <div className="mx-auto my-6 w-full max-w-2xl overflow-hidden rounded-3xl border border-[#D6FF00]/30 bg-black/60 shadow-2xl shadow-[#D6FF00]/10 backdrop-blur-md">
+          <iframe
+            title="OLD TV"
+            className="h-[340px] w-full sm:h-[420px]"
+            allow="autoplay; fullscreen; xr-spatial-tracking"
+            src="https://sketchfab.com/models/c38556dc6a7a457c98008ff699e2b002/embed?autostart=1&transparent=1&ui_infos=0&ui_controls=0&ui_watermark=0"
+          />
+        </div>
+
         {currentJob && (
           <div className="ml-auto max-w-sm rounded-2xl border border-[#D6FF00]/40 bg-[#111111]/85 p-4 backdrop-blur-md">
             <div className="text-[10px] font-bold uppercase tracking-wider text-[#D6FF00]">
