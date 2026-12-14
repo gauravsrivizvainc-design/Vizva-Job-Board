@@ -114,3 +114,15 @@ body::before {
 #roll.tie .going{opacity:1}
 #roll.out::after{content:"";position:absolute;inset:0;background:var(--ink);opacity:0;animation:fo .6s forwards}
 @keyframes fo{to{opacity:1}}
+
+/* Red-Roller Loader & Progress Ring */
+#ld{position:fixed;inset:0;z-index:80;overflow:hidden}
+#ld .half{width:50%;background:var(--paper);box-shadow:none;transition:transform 1.4s cubic-bezier(.7,0,.2,1)}
+#ld .half.l,#ld .half.r{transform:none}
+#ld.open .half.l{transform:translateX(-102%)}#ld.open .half.r{transform:translateX(102%)}
+#ld .rod{width:72px;top:0;bottom:0;border-radius:18px;background:linear-gradient(90deg,#3d0b05,#9d2817 38%,#d9553d 50%,#9d2817 62%,#3d0b05);box-shadow:0 0 40px rgba(0,0,0,.45)}
+#ld .l .rod{right:0}#ld .r .rod{left:0}
+#ld .rod::before{content:"雲";position:absolute;left:0;right:0;top:20%;text-align:center;color:var(--gold);font:400 2.4rem "Yuji Boku",serif;opacity:.8}
+#cnt{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:3;font:400 4.5rem "Yuji Boku",serif;color:#f6efdc;text-shadow:2px 3px 0 rgba(0,0,0,.4)}
+#lt{position:absolute;left:50%;top:56%;transform:translateX(-50%);z-index:3;color:#f6efdc;font:500 1rem Poppins;white-space:nowrap}
+#ld.open #cnt,#ld.open #lt{opacity:0;transition:opacity .3s}

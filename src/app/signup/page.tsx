@@ -19,6 +19,12 @@ export default function SignUpPage() {
   // Ink signature pad state
   const [inked, setInked] = useState(0);
   const [sealed, setSealed] = useState(false);
+  const [loaderDone, setLoaderDone] = useState(false);
+  const [loaderCount, setLoaderCount] = useState(0);
+  const [loaderOpen, setLoaderOpen] = useState(false);
+  const [rotText, setRotText] = useState("UK job radar");
+  const [ringOffset, setRingOffset] = useState(1);
+  const [sectionIcon, setSectionIcon] = useState("門");
   const sigRef = useRef<HTMLCanvasElement | null>(null);
   const padRef = useRef<HTMLDivElement | null>(null);
   const trailRef = useRef<HTMLCanvasElement | null>(null);
@@ -28,13 +34,51 @@ export default function SignUpPage() {
   const hsRef = useRef<HTMLElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
+  // Red-roller loader + rotating greeting
+  useEffect(() => {
+    const ds = ["UK job radar", "CV match scorer", "keyword finder", "JD evidence reader", "very patient ninja host"];
+    let di = 0;
+    const rotId = setInterval(() => {
+      di = (di + 1) % ds.length;
+      setRotText(ds[di]);
+    }, 2000);
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setLoaderDone(true);
+      return () => clearInterval(rotId);
+    }
+
+    const t0 = performance.now();
+    let raf = 0;
+    const tk = (t: number) => {
+      const k = Math.min(1, (t - t0) / 1400);
+      setLoaderCount(Math.round(k * k * (3 - 2 * k) * 100));
+      if (k < 1) {
+        raf = requestAnimationFrame(tk);
+      } else {
+        setLoaderOpen(true);
+        setTimeout(() => setLoaderDone(true), 1200);
+      }
+    };
+    raf = requestAnimationFrame(tk);
+
+    return () => {
+      clearInterval(rotId);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
   // Scroll parallax + horizontal handscroll
   useEffect(() => {
+    const ICONS = ["門", "波", "証", "筆", "笑", "印"];
     const frame = () => {
       const y = window.scrollY;
       const vh = window.innerHeight;
       const max = Math.max(1, document.body.scrollHeight - vh);
-      if (barRef.current) barRef.current.style.transform = `scaleX(${Math.min(1, y / max)})`;
+      const prog = Math.min(1, y / max);
+      setRingOffset(1 - prog);
+      setSectionIcon(ICONS[Math.min(ICONS.length - 1, Math.floor(prog * ICONS.length))]);
+      if (barRef.current) barRef.current.style.transform = `scaleX(${prog})`;
       if (sunRef.current) sunRef.current.style.transform = `translateY(${y * 0.28}px) rotate(${y * 0.04}deg)`;
       if (cloudsRef.current) cloudsRef.current.style.transform = `translateX(${-y * 0.12}px)`;
 
@@ -244,6 +288,38 @@ export default function SignUpPage() {
       />
       <canvas ref={trailRef} className="pointer-events-none fixed inset-0 z-25" />
       <JapaneseExtras />
+
+      {/* Progress Ring with Per-Section Kanji */}
+      <div id="ring" aria-hidden="true" className="fixed top-4 right-5 z-30 h-16 w-16">
+        <svg viewBox="0 0 64 64" className="h-full w-full -rotate-90">
+          <circle cx="32" cy="32" r="28" fill="none" stroke="var(--gold)" strokeOpacity="0.3" strokeWidth="5" />
+          <circle
+            cx="32"
+            cy="32"
+            r="28"
+            fill="none"
+            stroke="var(--red)"
+            strokeWidth="5"
+            strokeLinecap="round"
+            pathLength={1}
+            strokeDasharray={1}
+            strokeDashoffset={ringOffset}
+          />
+        </svg>
+        <div className="brush absolute inset-0 grid place-items-center text-2xl text-[var(--red)]">
+          {sectionIcon}
+        </div>
+      </div>
+
+      {/* Red-Roller Loader */}
+      {!loaderDone && (
+        <div id="ld" className={loaderOpen ? "open" : ""}>
+          <div className="half l"><i className="rod" /></div>
+          <div className="half r"><i className="rod" /></div>
+          <div id="cnt">{loaderCount}</div>
+          <div id="lt">ink, paper and a little patience.</div>
+        </div>
+      )}
       <div id="roll" aria-hidden="true">
         <div className="half l"><i className="rod" /></div>
         <div className="half r"><i className="rod" /></div>
@@ -303,6 +379,10 @@ export default function SignUpPage() {
         >
           探す・理解する・応募する
         </div>
+
+        <p className="mb-3 text-sm text-[var(--mute)]">
+          Hellooo! This is Vizva Job Board, a <b className="font-medium text-[var(--red)]">{rotText}</b>
+        </p>
 
         <h1 className="brush text-[clamp(3rem,9vw,7.5rem)] max-w-[11ch] leading-[1.05]">
           Discover faster.
