@@ -187,17 +187,17 @@ export default function SignUpPage() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-medium text-emerald-300 backdrop-blur-md"
+          className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#2E5A44]/30 bg-[#EDE4D3] px-4 py-1.5 text-xs font-semibold text-[#2E5A44]"
         >
-          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
-          Vizva Job Board · Live UK Intelligence
+          <span className="h-2 w-2 rounded-full bg-[#C85A32] animate-ping" />
+          01 / Vizva Job Board · Sumi Ink &amp; UK Job Radar
         </motion.div>
 
         <motion.h1
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1 }}
-          className="max-w-4xl bg-gradient-to-b from-white via-zinc-100 to-zinc-500 bg-clip-text text-5xl font-bold tracking-tight text-transparent sm:text-7xl"
+          className="max-w-4xl bg-gradient-to-b from-[#1C1B18] via-[#2E5A44] to-[#C85A32] bg-clip-text text-5xl font-bold tracking-tight text-transparent sm:text-7xl"
         >
           Discover Faster.
           <br />
@@ -208,9 +208,9 @@ export default function SignUpPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.25 }}
-          className="mt-6 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base"
+          className="mt-6 max-w-2xl text-sm leading-relaxed text-[#4A463F] sm:text-base"
         >
-          Vizva Job Board aggregates live UK roles from Reed, Greenhouse, and Lever, extracts
+          Vizva Job Board aggregates live UK roles from Reed, Greenhouse, and ZipRecruiter, extracts
           clearance, sponsorship, and salary with evidence, and scores every job against your CV.
         </motion.p>
 
@@ -238,10 +238,10 @@ export default function SignUpPage() {
           transition={{ duration: 0.6 }}
           className="mb-12 text-center"
         >
-          <span className="text-xs font-semibold uppercase tracking-widest text-indigo-400">
-            Built for UK Job Seekers
+          <span className="text-xs font-semibold uppercase tracking-widest text-[#2E5A44]">
+            02 / Built for UK Job Seekers
           </span>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+          <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#1C1B18] sm:text-4xl">
             Every requirement decoded before you click apply
           </h2>
         </motion.div>
