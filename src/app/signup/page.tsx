@@ -82,26 +82,27 @@ export default function SignUpPage() {
     <div
       onMouseMove={handleMouseMove}
       style={{ perspective: 1200 }}
-      className="relative min-h-screen overflow-x-hidden bg-zinc-950 text-zinc-100 selection:bg-indigo-500/30"
+      className="relative min-h-screen overflow-x-hidden bg-[#F6F1E7] text-[#1C1B18] selection:bg-[#2E5A44]/20"
     >
-      {/* Top Scroll Progress Bar */}
+      {/* Top Ink-Wash Scroll Progress Bar */}
       <motion.div
-        className="fixed top-0 left-0 right-0 z-50 h-[3px] origin-left bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400"
+        className="fixed top-0 left-0 right-0 z-50 h-[3px] origin-left bg-gradient-to-r from-[#2E5A44] via-[#8EB1C2] to-[#C85A32]"
         style={{ scaleX: scrollYProgress }}
       />
 
       {/* Quick Switch to 3D CRT Experience */}
       <a
         href="/crt"
-        className="fixed top-4 right-5 z-50 inline-flex items-center gap-1.5 rounded-full border border-[#D6FF00]/40 bg-[#111111]/90 px-4 py-1.5 text-xs font-bold text-[#D6FF00] shadow-lg backdrop-blur-md hover:bg-[#D6FF00] hover:text-black transition-colors"
+        className="fixed top-4 right-5 z-50 inline-flex items-center gap-1.5 rounded-full border border-[#2E5A44]/30 bg-[#EDE4D3]/90 px-4 py-1.5 text-xs font-bold text-[#2E5A44] shadow-sm backdrop-blur-md hover:bg-[#2E5A44] hover:text-[#F6F1E7] transition-colors"
       >
         📺 Launch 3D CRT Experience
       </a>
 
-      {/* Aceternity-style Ambient Spotlight & Grid */}
+      {/* Ghibli Painted Nature + Sumi Ink Handscroll Atmosphere */}
       <div className="pointer-events-none fixed inset-0 z-0">
-        <div className="absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-indigo-600/15 blur-[130px]" />
-        <div className="absolute top-1/3 right-0 h-[400px] w-[500px] rounded-full bg-emerald-500/10 blur-[120px]" />
+        <div className="absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[#8EB1C2]/25 blur-[130px]" />
+        <div className="absolute top-1/3 right-0 h-[400px] w-[500px] rounded-full bg-[#2E5A44]/15 blur-[120px]" />
+        <div className="absolute bottom-0 left-0 h-[360px] w-[480px] rounded-full bg-[#C85A32]/10 blur-[120px]" />
         <div
           className="absolute inset-0 opacity-[0.04]"
           style={{
