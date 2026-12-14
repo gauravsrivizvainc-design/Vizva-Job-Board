@@ -1,7 +1,86 @@
 @import "tailwindcss";
 
-@layer base {
-  body {
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+:root {
+  --paper: #f0e9d4;
+  --paper2: #e6dcc0;
+  --ink: #1c1916;
+  --mute: #6b6255;
+  --red: #a8342a;
+  --gold: #b08a3e;
+  --pine: #3b5a47;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #16130f;
+    --paper2: #201b15;
+    --ink: #ece3cf;
+    --mute: #a39880;
+    --red: #d4594b;
+    --gold: #d3a955;
+    --pine: #8fb39a;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #16130f;
+  --paper2: #201b15;
+  --ink: #ece3cf;
+  --mute: #a39880;
+  --red: #d4594b;
+  --gold: #d3a955;
+  --pine: #8fb39a;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Poppins", system-ui, sans-serif;
+  font-weight: 300;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.45;
+  mix-blend-mode: multiply;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body::before {
+    mix-blend-mode: screen;
+    opacity: 0.1;
+  }
+}
+
+:root[data-theme="dark"] body::before {
+  mix-blend-mode: screen;
+  opacity: 0.1;
+}
+
+.brush {
+  font-family: "Yuji Boku", "Hiragino Mincho ProN", serif;
+  font-weight: 400;
+}
+
+@keyframes wipe {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.wipe {
+  clip-path: inset(0 100% 0 0);
+  animation: wipe 0.9s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01s !important;
+    transition: none !important;
   }
 }

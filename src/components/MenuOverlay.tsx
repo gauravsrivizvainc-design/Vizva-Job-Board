@@ -38,22 +38,22 @@ export function MenuOverlay() {
       <button
         onClick={() => setOpen(true)}
         aria-label="Open navigation menu"
-        className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900/90 px-4 py-2 text-xs font-semibold text-zinc-100 shadow-xl backdrop-blur-md hover:border-indigo-400 cursor-pointer"
+        className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-5 py-2.5 text-sm font-medium text-[var(--paper)] shadow-lg cursor-pointer"
       >
         <Menu className="h-4 w-4" />
         Menu
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-between bg-zinc-950/95 p-8 text-zinc-100 backdrop-blur-xl">
-          <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
-            <span className="text-xs font-mono text-zinc-400">
+        <div className="fixed inset-0 z-50 flex flex-col justify-between bg-[var(--red)] p-8 text-[#f6efdc]">
+          <div className="flex items-center justify-between border-b border-[#f6efdc]/25 pb-4">
+            <span className="text-sm font-mono opacity-85">
               LONDON, UK · {ukTime}
             </span>
             <button
               onClick={() => setOpen(false)}
               aria-label="Close navigation menu"
-              className="rounded-full border border-zinc-800 p-2 hover:bg-zinc-800 cursor-pointer"
+              className="rounded-full border border-[#f6efdc]/40 p-2 hover:bg-[#f6efdc]/15 cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
@@ -65,15 +65,15 @@ export function MenuOverlay() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="flex items-baseline gap-4 border-b border-zinc-900 pb-3 text-2xl font-bold tracking-tight hover:text-indigo-400 transition-colors sm:text-3xl"
+                className="brush flex items-baseline gap-4 border-b border-[#f6efdc]/20 pb-3 text-3xl tracking-tight hover:opacity-75 transition-opacity sm:text-4xl"
               >
-                <span className="font-mono text-sm text-indigo-400">{item.num}</span>
+                <span className="font-sans text-sm opacity-70">{item.num}</span>
                 <span>{item.label}</span>
               </Link>
             ))}
           </nav>
 
-          <div className="text-center text-xs text-zinc-500">
+          <div className="text-center text-xs opacity-75">
             Vizva Job Board · Crafted by Gaurav Srivastava
           </div>
         </div>

@@ -40,18 +40,18 @@ type NavSection =
   | "sources"
   | "settings";
 
-const NAV_ITEMS: Array<{ id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "discover", label: "Discover Jobs", icon: Search },
-  { id: "live", label: "Live Jobs", icon: Radio },
-  { id: "recommended", label: "Recommended for Me", icon: Sparkles },
-  { id: "saved", label: "Saved Jobs", icon: Bookmark },
-  { id: "cv", label: "CV Studio", icon: FileText },
-  { id: "applications", label: "Applications", icon: Briefcase },
-  { id: "interviews", label: "Interview Tracker", icon: Calendar },
-  { id: "analytics", label: "Analytics", icon: BarChart3 },
-  { id: "sources", label: "Source Management", icon: Database },
-  { id: "settings", label: "Settings", icon: Settings },
+const NAV_ITEMS: Array<{ id: NavSection; kanji: string; label: string }> = [
+  { id: "overview", kanji: "概", label: "Overview" },
+  { id: "discover", kanji: "見", label: "Discover Jobs" },
+  { id: "live", kanji: "波", label: "Live Jobs" },
+  { id: "recommended", kanji: "合", label: "Recommended for Me" },
+  { id: "saved", kanji: "蔵", label: "Saved Jobs" },
+  { id: "cv", kanji: "紙", label: "CV Studio" },
+  { id: "applications", kanji: "応", label: "Applications" },
+  { id: "interviews", kanji: "面", label: "Interview Tracker" },
+  { id: "analytics", kanji: "計", label: "Analytics" },
+  { id: "sources", kanji: "源", label: "Source Management" },
+  { id: "settings", kanji: "設", label: "Settings" },
 ];
 
 export default function UKJobRadarPage() {
@@ -230,73 +230,52 @@ export default function UKJobRadarPage() {
   const savedCount = jobs.filter((j) => j.savedBy.length > 0).length;
 
   return (
-    <div className={darkMode ? "relative dark bg-zinc-950 text-zinc-100" : "relative bg-zinc-50 text-zinc-900"}>
-      {/* Top Scroll Progress Bar */}
-      <motion.div
-        className="fixed top-0 left-0 right-0 z-50 h-[2px] origin-left bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400"
-        style={{ scaleX: scrollYProgress }}
-      />
-
-      {/* Ambient Floating 3D-like Orbs & Subtle Grid */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <motion.div
-          animate={{ x: [0, 40, -20, 0], y: [0, -30, 20, 0], scale: [1, 1.08, 0.96, 1] }}
-          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-32 left-1/3 h-[420px] w-[420px] rounded-full bg-indigo-600/12 blur-[120px]"
-        />
-        <motion.div
-          animate={{ x: [0, -35, 25, 0], y: [0, 35, -25, 0], scale: [1, 0.94, 1.06, 1] }}
-          transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bottom-0 right-1/4 h-[360px] w-[360px] rounded-full bg-emerald-500/10 blur-[120px]"
-        />
-        <div
-          className="absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-          }}
-        />
-      </div>
-
+    <div className="relative min-h-screen bg-[var(--paper)] text-[var(--ink)]">
       <div className="relative z-10 flex min-h-screen">
-        {/* Persistent Left Sidebar */}
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-zinc-800/80 bg-zinc-950/95 p-4 lg:flex">
-          <div className="flex items-center justify-between px-2 pb-4 border-b border-zinc-800/80">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                <span className="text-sm font-bold tracking-tight text-zinc-100">Vizva Job Board</span>
+        {/* Persistent Left Sidebar (Hanko + Kanji Nav) */}
+        <aside className="hidden w-[250px] shrink-0 flex-col border-r-[3px] border-[var(--ink)] bg-[var(--paper2)] p-5 lg:flex">
+          <div className="flex items-center justify-between pb-5">
+            <div className="flex items-center gap-3">
+              <div className="brush grid h-11 w-11 -rotate-6 place-items-center rounded-md bg-[var(--red)] text-2xl text-[#f6efdc]">
+                鷹
               </div>
-              <p className="text-[11px] text-zinc-500 mt-0.5">Intelligence Command Centre</p>
+              <div>
+                <b className="brush block text-xl leading-none">Vizva</b>
+                <small className="text-xs text-[var(--mute)]">Job board command centre</small>
+              </div>
             </div>
             <button
-              onClick={() => setDarkMode(!darkMode)}
-              className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 cursor-pointer"
+              onClick={() => {
+                const next = !darkMode;
+                setDarkMode(next);
+                document.documentElement.dataset.theme = next ? "dark" : "light";
+              }}
+              className="rounded-lg p-1.5 text-[var(--mute)] hover:text-[var(--ink)] cursor-pointer"
               title="Toggle theme"
             >
               {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
           </div>
 
-          <nav className="mt-4 flex-1 space-y-1">
+          <nav className="mt-2 flex-1 space-y-1">
             {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
               const active = section === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setSection(item.id)}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                  className={`flex w-full items-center gap-3 rounded-[3px_14px_3px_14px] px-2.5 py-2 text-sm transition-colors cursor-pointer ${
                     active
-                      ? "bg-indigo-600/15 text-indigo-300 border border-indigo-500/30"
-                      : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
+                      ? "bg-[var(--red)] text-[#f6efdc] shadow-[3px_3px_0_var(--ink)]"
+                      : "text-[var(--ink)] hover:bg-[var(--gold)]/20"
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <i className={`brush not-italic w-6 text-center text-lg ${active ? "text-[#f6efdc]" : "text-[var(--gold)]"}`}>
+                    {item.kanji}
+                  </i>
                   <span>{item.label}</span>
                   {item.id === "live" && urgentCount > 0 && (
-                    <span className="ml-auto rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-300">
+                    <span className="ml-auto rounded-full bg-[var(--pine)] px-1.5 py-0.5 text-[10px] text-[#f6efdc]">
                       {urgentCount}
                     </span>
                   )}
@@ -305,22 +284,20 @@ export default function UKJobRadarPage() {
             })}
           </nav>
 
-          <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-900/50 p-3 text-xs">
-            <div className="font-medium text-zinc-200">Live ATS Sync</div>
-            <p className="mt-0.5 text-[11px] text-zinc-500">
-              Greenhouse & Lever UK boards ready.
-            </p>
+          <div className="mt-4 rounded-[4px_16px_4px_16px] border-2 border-[var(--ink)] p-3 text-xs">
+            <b className="block font-medium">Live ATS sync</b>
+            <span className="text-[var(--mute)]">Reed, Greenhouse &amp; ZipRecruiter</span>
             <button
               onClick={() => handleSyncSources()}
               disabled={syncing}
-              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-zinc-800 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-700 disabled:opacity-50 cursor-pointer"
+              className="brush mt-2 flex w-full items-center justify-center gap-1.5 rounded-[3px_12px_3px_12px] bg-[var(--ink)] py-1.5 text-sm text-[var(--paper)] cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
               {syncing ? "Syncing..." : "Sync Live Sources"}
             </button>
           </div>
-          <div className="mt-3 px-2 text-center text-[11px] text-zinc-500">
-            Credits: <span className="font-medium text-zinc-300">Gaurav Srivastava</span>
+          <div className="mt-3 px-2 text-center text-[11px] text-[var(--mute)]">
+            Credits: <span className="font-medium text-[var(--ink)]">Gaurav Srivastava</span>
           </div>
         </aside>
 
