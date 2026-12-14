@@ -33,6 +33,9 @@ export default function SignUpPage() {
   const cloudsRef = useRef<SVGSVGElement | null>(null);
   const hsRef = useRef<HTMLElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const brushSecRef = useRef<HTMLElement | null>(null);
+  const bpathRef = useRef<SVGPathElement | null>(null);
+  const brushRef = useRef<SVGGElement | null>(null);
 
   // Red-roller loader + rotating greeting
   useEffect(() => {
@@ -89,6 +92,16 @@ export default function SignUpPage() {
         trackRef.current.style.transform = `translateX(${-p * dist}px)`;
       } else if (trackRef.current) {
         trackRef.current.style.transform = "";
+      }
+
+      // Scroll-painted bamboo brush stroke
+      if (brushSecRef.current && bpathRef.current && brushRef.current) {
+        const br = brushSecRef.current.getBoundingClientRect();
+        const q = Math.max(0, Math.min(1, (vh - br.top) / (vh * 0.9)));
+        const blen = bpathRef.current.getTotalLength();
+        const p0 = bpathRef.current.getPointAtLength(q * blen);
+        bpathRef.current.style.strokeDashoffset = String(1 - q);
+        brushRef.current.setAttribute("transform", `translate(${p0.x} ${p0.y})`);
       }
     };
 
@@ -464,6 +477,40 @@ export default function SignUpPage() {
             ))}
           </div>
         </div>
+      </section>
+
+      {/* Scroll-Painted Bamboo Brush Stroke */}
+      <section ref={brushSecRef} className="relative mx-auto max-w-5xl px-6 py-24 min-h-[60vh]">
+        <svg className="w-full h-[320px] overflow-visible" viewBox="0 0 1000 400" aria-hidden="true">
+          <defs>
+            <filter id="inkFilter">
+              <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="2" />
+              <feDisplacementMap in="SourceGraphic" scale="9" />
+            </filter>
+          </defs>
+          <path
+            ref={bpathRef}
+            id="bp"
+            pathLength={1}
+            filter="url(#inkFilter)"
+            fill="none"
+            stroke="var(--ink)"
+            strokeWidth="18"
+            strokeLinecap="round"
+            strokeDasharray="1"
+            strokeDashoffset="1"
+            opacity="0.88"
+            d="M40 300C200 120 320 380 480 240S760 90 960 210"
+          />
+          <g ref={brushRef} id="brsh">
+            <path d="M0 0L14-26L30-14Z" fill="var(--ink)" />
+            <path d="M14-22L82-150" stroke="#6b4a2b" strokeWidth="12" strokeLinecap="round" />
+            <path d="M44-84l12 6M60-108l12 6" stroke="#3b2a18" strokeWidth="3" />
+            <circle cx="86" cy="-156" r="6" fill="none" stroke="#6b4a2b" strokeWidth="3" />
+          </g>
+        </svg>
+        <p className="brush text-3xl text-[var(--red)] mt-4">0–100 CV match score</p>
+        <p className="brush text-2xl text-[var(--ink)]">0 invented salaries</p>
       </section>
 
       <svg className="torii mx-auto mt-[12vh] block w-[min(240px,50vw)] overflow-visible" viewBox="0 0 200 140" aria-hidden="true">

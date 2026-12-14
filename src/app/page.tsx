@@ -478,6 +478,26 @@ export default function UKJobRadarPage() {
                 </div>
               </div>
 
+              {/* Left-to-Right Live Jobs Scroller */}
+              {jobs.length > 0 && (
+                <div className="overflow-hidden border-y-2 border-[var(--ink)] bg-[var(--paper2)] py-3">
+                  <div className="marquee-ltr gap-4 px-4">
+                    {[...jobs.slice(0, 10), ...jobs.slice(0, 10)].map((j, idx) => (
+                      <button
+                        key={`${j.id}-${idx}`}
+                        onClick={() => setSelectedJob(j)}
+                        className="flex-none rounded-[3px_14px_3px_14px] border-[1.5px] border-[var(--ink)] bg-[var(--paper)] px-4 py-2 text-left text-xs shadow-[2px_2px_0_var(--ink)] hover:border-[var(--red)] cursor-pointer"
+                      >
+                        <div className="brush text-sm text-[var(--ink)]">{j.title}</div>
+                        <div className="text-[11px] text-[var(--mute)]">
+                          {j.company} · {j.location} · <span className="text-[var(--red)] font-semibold">{j.matchResults[0]?.overallScore ?? 0}%</span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Job Feed */}
               {loading ? (
                 <div className="py-12 text-center text-xs text-zinc-500">Loading UK JobRadar feed...</div>
