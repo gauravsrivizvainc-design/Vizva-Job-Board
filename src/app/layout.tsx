@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ThreeHeroCanvas } from "@/components/ThreeHeroCanvas";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
+import { MenuOverlay } from "@/components/MenuOverlay";
 
 export const metadata: Metadata = {
   title: "Vizva Job Board — Discover Faster. Understand Instantly. Apply Smarter.",
@@ -20,6 +21,7 @@ export default function RootLayout({
         <ThreeHeroCanvas />
         <SmoothScrollProvider>
           <div className="relative z-10">{children}</div>
+          <MenuOverlay />
         </SmoothScrollProvider>
       </body>
     </html>
