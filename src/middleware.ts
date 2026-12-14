@@ -7,6 +7,7 @@ export function middleware(req: NextRequest) {
   if (
     pathname.startsWith("/signup") ||
     pathname.startsWith("/crt") ||
+    pathname.startsWith("/facts") ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/api/admin") ||
     pathname.startsWith("/api/auth/register") ||
