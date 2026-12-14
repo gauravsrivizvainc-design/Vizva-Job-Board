@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { JapaneseExtras } from "@/components/JapaneseExtras";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -205,7 +206,26 @@ export default function SignUpPage() {
       if (!res.ok) {
         setError(data.error || "Authentication failed");
       } else {
-        router.push(mode === "signup" ? "/onboarding" : "/");
+        const targetUrl = mode === "signup" ? "/onboarding" : "/";
+        if (sigRef.current && inked > 0) {
+          try {
+            sessionStorage.setItem("vizva_sig", sigRef.current.toDataURL("image/png"));
+          } catch {}
+        }
+        const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const r = document.getElementById("roll");
+        if (rm || !r) {
+          router.push(targetUrl);
+          return;
+        }
+        document.documentElement.style.overflow = "hidden";
+        r.classList.add("go");
+        setTimeout(() => r.classList.add("tie"), 1200);
+        setTimeout(() => r.classList.add("out"), 2000);
+        setTimeout(() => {
+          document.documentElement.style.overflow = "";
+          router.push(targetUrl);
+        }, 2600);
       }
     } catch {
       setError("Network error during authentication.");
@@ -223,6 +243,13 @@ export default function SignUpPage() {
         style={{ transform: "scaleX(0)" }}
       />
       <canvas ref={trailRef} className="pointer-events-none fixed inset-0 z-25" />
+      <JapaneseExtras />
+      <div id="roll" aria-hidden="true">
+        <div className="half l"><i className="rod" /></div>
+        <div className="half r"><i className="rod" /></div>
+        <div className="cord"><span>入</span></div>
+        <p className="going">Entering the board…</p>
+      </div>
 
       {/* Hero */}
       <header className="relative min-h-screen grid content-center px-[8vw] pl-[16vw] pt-[12vh] pb-[8vh] overflow-hidden">
@@ -249,6 +276,11 @@ export default function SignUpPage() {
             filter="url(#rough)"
             opacity=".35"
           />
+        </svg>
+
+        <svg className="pointer-events-none absolute left-0 bottom-0 h-[36vh] w-full" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 120L120 46L150 30L172 20L196 34L230 52L400 120Z" fill="var(--ink)" opacity=".09" />
+          <path d="M150 30L172 20L196 34L182 38L172 31L162 40Z" fill="var(--paper)" opacity=".7" />
         </svg>
 
         <svg
@@ -353,6 +385,13 @@ export default function SignUpPage() {
           </div>
         </div>
       </section>
+
+      <svg className="torii mx-auto mt-[12vh] block w-[min(240px,50vw)] overflow-visible" viewBox="0 0 200 140" aria-hidden="true">
+        <path pathLength={1} d="M10 28Q100 8 190 28" />
+        <path pathLength={1} d="M28 54H172" />
+        <path pathLength={1} d="M46 30V134" />
+        <path pathLength={1} d="M154 30V134" />
+      </svg>
 
       {/* Signature + Real Sign Up / Sign In */}
       <section id="sign" className="px-[8vw] py-24 text-center">
@@ -534,6 +573,7 @@ export default function SignUpPage() {
         </div>
       </section>
 
+      <div className="wave" aria-hidden="true" />
       <footer className="px-[8vw] py-10 border-t-2 border-[var(--ink)] text-sm text-[var(--mute)]">
         Vizva Job Board · Crafted by <b className="text-[var(--ink)]">Gaurav Srivastava</b>
       </footer>

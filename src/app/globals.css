@@ -84,3 +84,33 @@ body::before {
     transition: none !important;
   }
 }
+
+/* Japanese Extras & Handscroll Roll */
+.nb{fill:var(--ink)}.nf{fill:var(--paper)}.nr{fill:#a8342a}.ne{fill:var(--ink)}
+.leg{transform-box:fill-box;transform-origin:50% 0;animation:leg .12s infinite alternate}.leg.b{animation-delay:-.06s}
+@keyframes leg{from{transform:rotate(28deg)}to{transform:rotate(-28deg)}}
+.rope{display:none;position:absolute;left:50%;bottom:100%;width:3px;height:100vh;margin-left:-1px;background:var(--ink)}
+.hang .rope{display:block}
+.streak{position:absolute;right:70%;top:38%;width:42vw;height:6px;opacity:0;background:linear-gradient(90deg,transparent,var(--ink));border-radius:3px}
+.fast .streak{opacity:.8}
+.puff{position:fixed;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:radial-gradient(circle,var(--paper2),var(--mute));opacity:.8;z-index:27;pointer-events:none;animation:puff .65s ease-out forwards}
+@keyframes puff{to{transform:scale(2.6);opacity:0}}
+.shu{position:fixed;width:30px;height:30px;margin:-15px;z-index:27;pointer-events:none;background:var(--ink);transition:opacity .6s;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.drop{position:fixed;border-radius:50% 40% 55% 45%;background:var(--ink);z-index:26;pointer-events:none;animation:drop .9s ease-out forwards}
+@keyframes drop{from{transform:scale(0);opacity:.85}30%{transform:scale(1)}to{transform:scale(1.3);opacity:0}}
+.torii path{fill:none;stroke:var(--red);stroke-width:9;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.wave{height:56px;opacity:.55;background:radial-gradient(circle at 50% 100%,transparent 0 34%,var(--gold) 35% 39%,transparent 40% 54%,var(--gold) 55% 59%,transparent 60%) 0 0/56px 28px}
+#roll{position:fixed;inset:0;z-index:60;pointer-events:none;visibility:hidden}
+#roll.go{pointer-events:auto;visibility:visible}
+.half{position:absolute;top:0;bottom:0;width:50.3%;background:var(--paper2);box-shadow:inset 0 0 0 10px var(--paper2),inset 0 0 0 12px var(--gold);transition:transform 1.3s cubic-bezier(.7,0,.2,1)}
+.half.l{left:0;transform:translateX(-102%)}.half.r{right:0;transform:translateX(102%)}
+#roll.go .half{transform:none}
+.rod{position:absolute;top:-12px;bottom:-12px;width:34px;border-radius:7px;background:linear-gradient(90deg,#3a2316,#8a5530 45%,#3a2316);box-shadow:0 0 18px rgba(0,0,0,.45)}
+.l .rod{right:-17px}.r .rod{left:-17px}
+.cord{position:absolute;left:50%;top:0;bottom:0;width:26px;margin-left:-13px;background:var(--red);transform:scaleY(0);transform-origin:top;transition:transform .6s}
+#roll.tie .cord{transform:scaleY(1)}
+.cord span{position:absolute;top:50%;left:50%;margin:-32px;width:64px;height:64px;display:grid;place-items:center;background:var(--red);color:#f6efdc;font:400 2.2rem "Yuji Boku",serif;border-radius:8px;box-shadow:0 0 0 4px var(--paper2)}
+.going{position:absolute;left:0;right:0;bottom:12vh;margin:0;text-align:center;font:400 1.6rem "Yuji Boku",serif;color:var(--ink);opacity:0;transition:opacity .4s}
+#roll.tie .going{opacity:1}
+#roll.out::after{content:"";position:absolute;inset:0;background:var(--ink);opacity:0;animation:fo .6s forwards}
+@keyframes fo{to{opacity:1}}
