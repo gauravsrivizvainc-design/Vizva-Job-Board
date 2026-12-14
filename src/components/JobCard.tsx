@@ -113,18 +113,20 @@ export function JobCard({ job, onViewJD, onTailorCV, onToggleSave, onApply }: Jo
       {/* Actions */}
       <div className="flex flex-col gap-1.5 max-[820px]:col-span-2 max-[820px]:flex-row max-[820px]:flex-wrap">
         <button
+          onClick={() => onApply(job)}
+          className="brush text-sm px-4 py-1.5 bg-[var(--red)] text-[#f6efdc] cursor-pointer rounded-[3px_16px_4px_18px/16px_4px_16px_3px] shadow-[2px_3px_0_rgba(0,0,0,0.2)]"
+        >
+          {appStatus === "APPLIED" ? "Applied ✓" : "Apply Now ↗"}
+        </button>
+        <button
           onClick={() => onToggleSave(job)}
-          className={`brush text-sm px-4 py-1.5 text-[#f6efdc] cursor-pointer rounded-[3px_16px_4px_18px/16px_4px_16px_3px] shadow-[2px_3px_0_rgba(0,0,0,0.2)] ${
-            isSaved ? "bg-[var(--pine)]" : "bg-[var(--red)]"
+          className={`brush text-sm px-4 py-1.5 cursor-pointer rounded-[3px_16px_4px_18px/16px_4px_16px_3px] ${
+            isSaved
+              ? "bg-[var(--pine)] text-[#f6efdc]"
+              : "border-2 border-[var(--ink)] text-[var(--ink)]"
           }`}
         >
           {isSaved ? "Saved" : "Save"}
-        </button>
-        <button
-          onClick={() => onApply(job)}
-          className="brush text-sm px-4 py-1.5 border-2 border-[var(--ink)] text-[var(--ink)] cursor-pointer rounded-[3px_16px_4px_18px/16px_4px_16px_3px]"
-        >
-          {appStatus === "APPLIED" ? "Applied" : "Mark applied"}
         </button>
         <button
           onClick={() => onViewJD(job)}
