@@ -67,7 +67,7 @@ export default function UKJobRadarPage() {
 
   // Filters
   const [searchQ, setSearchQ] = useState("");
-  const [freshness, setFreshness] = useState("");
+  const [freshness, setFreshness] = useState("24h");
   const [empType, setEmpType] = useState("");
   const [workModel, setWorkModel] = useState("");
   const [clearance, setClearance] = useState("");
@@ -95,7 +95,8 @@ export default function UKJobRadarPage() {
     try {
       const params = new URLSearchParams();
       if (searchQ) params.set("q", searchQ);
-      if (freshness) params.set("freshness", freshness);
+      const effectiveFreshness = section === "live" ? "24h" : freshness;
+      if (effectiveFreshness) params.set("freshness", effectiveFreshness);
       if (empType) params.set("employmentType", empType);
       if (workModel) params.set("workingModel", workModel);
       if (clearance) params.set("clearance", clearance);
@@ -107,7 +108,12 @@ export default function UKJobRadarPage() {
 
       const res = await fetch(`/api/jobs?${params.toString()}`);
       const data = await res.json();
-      setJobs(data.jobs || []);
+      const sorted = (data.jobs || []).sort((a: JobListingDTO, b: JobListingDTO) => {
+        const tA = new Date(a.originalPostedAt || a.discoveredAt).getTime();
+        const tB = new Date(b.originalPostedAt || b.discoveredAt).getTime();
+        return tB - tA;
+      });
+      setJobs(sorted);
     } finally {
       setLoading(false);
     }
