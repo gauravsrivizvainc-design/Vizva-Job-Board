@@ -320,6 +320,10 @@ export default function UKJobRadarPage() {
               </p>
             </div>
             <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--pine)] bg-[var(--pine)]/15 px-3 py-1 text-[11px] font-semibold text-[var(--pine)]">
+                <span className="h-2 w-2 rounded-full bg-[var(--pine)] animate-pulse" />
+                Grok AI Live
+              </span>
               <a
                 href="/crt"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6FF00]/40 bg-[#D6FF00]/10 px-3 py-2 text-xs font-semibold text-[#D6FF00] hover:bg-[#D6FF00]/20"

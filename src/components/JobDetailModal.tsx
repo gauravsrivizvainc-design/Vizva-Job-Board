@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { X, ExternalLink, ShieldCheck } from "lucide-react";
+import React, { useState } from "react";
+import { X, ExternalLink, ShieldCheck, Sparkles } from "lucide-react";
 import { JobListingDTO } from "@/types/jobradar";
 
 interface JobDetailModalProps {
@@ -10,10 +10,45 @@ interface JobDetailModalProps {
 }
 
 export function JobDetailModal({ job, onClose }: JobDetailModalProps) {
+  const [grokLoading, setGrokLoading] = useState(false);
+  const [grokData, setGrokData] = useState<{
+    summary: string;
+    keyRequirements: string[];
+    clearanceNote: string;
+    sponsorshipNote: string;
+    tailoringTips: string[];
+  } | null>(null);
+  const [grokError, setGrokError] = useState<string | null>(null);
+
   if (!job) return null;
   const match = job.matchResults[0];
   const matchingSkills: string[] = match ? JSON.parse(match.matchingSkillsJson || "[]") : [];
   const missingSkills: string[] = match ? JSON.parse(match.missingSkillsJson || "[]") : [];
+
+  async function runGrok() {
+    if (!job) return;
+    setGrokLoading(true);
+    setGrokError(null);
+    try {
+      const res = await fetch("/api/ai/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: job.title,
+          company: job.company,
+          description: job.descriptionRaw,
+          candidateSkills: matchingSkills,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) setGrokError(data.error || "Grok AI unavailable");
+      else setGrokData(data.analysis);
+    } catch {
+      setGrokError("Network error calling Grok AI");
+    } finally {
+      setGrokLoading(false);
+    }
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
@@ -100,6 +135,36 @@ export function JobDetailModal({ job, onClose }: JobDetailModalProps) {
               </div>
             ))}
           </div>
+        </div>
+
+        {/* Grok AI Deep-Learning Analysis */}
+        <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
+              <Sparkles className="h-4 w-4" />
+              Grok AI Deep-Learning JD Analysis
+            </span>
+            <button
+              onClick={runGrok}
+              disabled={grokLoading}
+              className="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 cursor-pointer"
+            >
+              {grokLoading ? "Analysing..." : "Analyze with Grok AI"}
+            </button>
+          </div>
+          {grokError && <p className="mt-2 text-xs text-rose-400">{grokError}</p>}
+          {grokData && (
+            <div className="mt-3 space-y-2 text-xs text-zinc-300">
+              <p>{grokData.summary}</p>
+              <p><strong>Clearance:</strong> {grokData.clearanceNote}</p>
+              <p><strong>Sponsorship:</strong> {grokData.sponsorshipNote}</p>
+              {grokData.tailoringTips?.length > 0 && (
+                <ul className="list-disc pl-4 text-zinc-400">
+                  {grokData.tailoringTips.map((t, i) => <li key={i}>{t}</li>)}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Original JD */}
